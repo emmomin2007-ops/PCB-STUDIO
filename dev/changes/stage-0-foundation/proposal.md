@@ -1,0 +1,281 @@
+# Stage 0, repository foundation: proposal
+
+```
+Change: stage-0-foundation   Title: Stage 0, repository foundation   Size: large
+```
+
+Written on 2026-12-12 in Task 2, which is step 2 of the locked Stage 0 sequence.
+This plan follows the locked sequence. It adds, drops and reorders no step.
+Approving this plan is not permission to carry it out. Every task starts only on
+the owner's explicit "start" (rule 7).
+
+## Outcome (observable)
+
+At the end of Stage 0 the public repository `emmomin2007-ops/PCB-STUDIO` shows:
+
+- **O1.** `main` exists. It was created by one direct push of one commit that
+  holds only `README.md` with the owner's licence statement. (Step 4.)
+- **O2.** Every commit of ours carries the name `emmomin2007-ops` and the
+  account's noreply address. The owner's private address is in none of them.
+  (Steps 3 and 4.)
+- **O3.** Repository settings: merge commits only; read-only workflow token;
+  workflows cannot create or approve pull requests; `main` protected in two
+  steps; the label `owner-approved` exists. (Steps 5 and 8.)
+- **O4.** `AGENTS.md`, the frozen architecture, workflow revision 4, DR-0001,
+  DR-0002, DR-0003, `THIRD_PARTY_NOTICES.md` and this plan are on `main` at their
+  repository paths. The four accepted documents are byte-identical to the
+  accepted local files. (Step 6.)
+- **O5.** One Windows job checks every push to a slice branch, every pull
+  request, and `main` after every merge. The two placeholder notes exist.
+  (Step 7.)
+- **O6.** Protection is proven: a direct push is refused; a pull request with a
+  failing check cannot merge; only "Create a merge commit" is offered. (Step 9.)
+- **O7.** The PCBSim audit record exists and was shown to the owner before any
+  import. (Step 10.)
+- **O8.** PCBSim is in `reference/pcbsim/` with its complete history,
+  unchanged, pinned by the reference-integrity check. The licence inventory is
+  started. The notices file carries PCBSim's entry. (Step 11.)
+- **O9.** The Stage 0 report makes two separate statements: repository
+  foundation complete, with evidence; application bootstrap criterion deferred,
+  not run, not passed. (Step 12.)
+- **O10.** The repository holds no application code, build file, test framework
+  or dependency; no PCBStudio licence is selected; no file of a deferred part
+  exists. (All steps.)
+
+## Out of scope
+
+- Any application language, stack, code, build file, test framework or
+  dependency. None is selected and none may be selected in Stage 0.
+- PCBStudio's own licence. No root `LICENSE` file. (DR-0001.)
+- Role files, a template folder, a policy file, a context map, an index and any
+  script. (Workflow section 20.)
+- The ledger, the automated tamper guard and the advanced workflow
+  infrastructure. (Deferred by the owner.)
+- Any PCBSim work beyond the audit and the unchanged import: nothing of PCBSim
+  is run, built, tested, cleaned or reused.
+- Any change to the PCBSim fork, the Windows port or the master research
+  document.
+- Any edit of workflow revision 4, the architecture, DR-0001 or DR-0002.
+- Linux and macOS machines.
+- Any product feature.
+- A fourth merged pull request inside Stage 0.
+- The archival of this change. It is the separate later change
+  `stage-0-archive` (see the design).
+- The session-efficiency redesign. It is a separate closing activity.
+
+## Governing architecture sections
+
+- The status table: frozen baseline, revision 2; the "Decision records" row.
+- Section 1, rows 1, 2, 4, 5 and 9.
+- Section 13, risk R7, in part superseded by DR-0001.
+- Section 15: the rules for every stage, the Stage 0 row and the licence and
+  distribution gate, in part superseded or deferred by DR-0001, DR-0002 and
+  DR-0003.
+
+Other governing texts:
+
+- Workflow revision 4, all sections; section 20 for the light form of Stage 0.
+- DR-0001 and DR-0002 (accepted). DR-0003 and DR-0004 (drafts, see below).
+- The locked 12-step sequence and the owner's clarifications of 2026-12-12
+  (`SESSION_NOTES.md`).
+- The owner's decisions on this plan of 2026-12-12 (below).
+
+## Questions for the owner (product only)
+
+None. Stage 0 has no product content.
+
+## Owner confirmation
+
+- Outcome and exclusions: confirmed on 2026-12-12 with the explicit START for
+  Task 2.
+- Plan approval: approved by the owner on 2026-12-12, with one correction
+  (finding CP-6 of the consistency pass), which is incorporated.
+- The approval does not authorize Stage 0 execution, repository contact, the
+  root commit, changes of browser settings or any later task. Each still
+  needs its own explicit start.
+
+## The locked sequence, word for word
+
+Copied from `SESSION_NOTES.md`, "STAGE 0 FINAL LOCKED PLAN". Step 1 was Task 1.
+Step 2 is this plan.
+
+```
+THE LOCKED 12-STEP SEQUENCE ([OWNER] = only the owner, in the browser)
+One task at a time; settle and wait before each (rule 7). Before every
+merge: the review pass in a fresh read-only chat, then the owner's approval
+label and merge.
+ 1. DONE on 2026-12-12, accepted by the owner. Documents, local files
+    only: TASK 1, details below; result in "TASK 1 RESULT".
+ 2. Stage 0 plan in the workflow's form (outcome and exclusions, short
+    design with assumptions, slices, task files with acceptance criteria
+    and checks), with the exact file list. The owner approves it once.
+ 3. [OWNER] Switch on "Keep my email addresses private" and send Fable the
+    noreply address.
+ 4. Root commit pushed directly to `main`, the only direct push ever. First
+    re-verify the remote; show the owner the exact README text before
+    pushing. One README that says: PCBStudio is intended to be free and
+    open-source; its own licence is not yet selected, so its files here are
+    not yet open-source and no licence is granted for them; third-party
+    material keeps its own licence and notices.
+ 5. [OWNER] Repository settings: merge commits on, squash off, rebase off,
+    "Require linear history" not enabled; Actions token read-only, and
+    Actions not allowed to create or approve pull requests; protect `main`,
+    first step (pull request required, no bypass, no forced push, no
+    deletion); create the approval label.
+ 6. Pull request 1, documents only: `AGENTS.md`, the frozen architecture,
+    workflow revision 4, both decision records, the Stage 0 plan and task
+    files. [OWNER] open, label, merge.
+ 7. Pull request 2, repository validation: one Windows job on every pull
+    request and again on `main` after every merge, plus the two placeholder
+    notes in `src/pcbstudio/` and `tests/`. No code, no build file, no test
+    framework. [OWNER] open, label, merge when green.
+ 8. [OWNER] Protect `main`, second step: make the check required and
+    require the branch to be up to date. Linear history stays off.
+ 9. Proof of protection: a direct push is refused; a pull request with a
+    failing check cannot merge; only "Create a merge commit" is offered.
+    [OWNER] look at the blocked merge box.
+10. PCBSim audit record: its licence and those of what it bundles, its
+    origin, the integrity method. Shown to the owner before any import.
+11. Pull request 3, PCBSim import: complete history in its own subfolder,
+    its licence file and notices inside it, the reference-integrity check
+    added, the licence inventory started. [OWNER] open, label, merge.
+12. Stage 0 report with two separate statements: repository foundation
+    complete, with evidence; application bootstrap criterion deferred, not
+    run, not passed.
+Open after Stage 0, by the owner's decision only: PCBStudio's licence
+(selected with the licences of PCBSim and the other planned components in
+front of him); the application stack (selected by the first implementation
+slice).
+```
+
+## How the locked steps map to this plan
+
+| Step | Unit in this plan | Who acts |
+|---|---|---|
+| 1 | Done and accepted on 2026-12-12 (Task 1) | - |
+| 2 | This plan | Assistant writes; owner approves once |
+| 3 | Owner action OA-03 | Owner |
+| 4 | Task T-040, no slice | Assistant; owner sees the README text first |
+| 5 | Owner action OA-05 | Owner |
+| 6 | Slice S-01: tasks T-061, T-062, T-063 | Assistant prepares; review chat; owner opens, labels, merges |
+| 7 | Slice S-02: tasks T-071, T-072 | Assistant prepares; review chat; owner opens, labels, merges when green |
+| 8 | Owner action OA-08 | Owner |
+| 9 | Task T-090, no slice | Assistant and owner |
+| 10 | Task T-100, first task of slice S-03 | Assistant; shown to the owner before any import |
+| 11 | Slice S-03: tasks T-111, T-112, with the record of T-100 | Assistant prepares; review chat; owner opens, labels, merges |
+| 12 | Task T-120, no slice | Assistant writes; owner accepts |
+
+The first two digits of a task number are the step of the locked sequence.
+
+## Outcome and task mapping
+
+| Outcome | Covered by |
+|---|---|
+| O1 | T-040 |
+| O2 | OA-03, T-040, and the trailer and identity criterion of every task |
+| O3 | OA-05, OA-08, proven by T-090 |
+| O4 | T-061, T-062, T-063 |
+| O5 | T-071, T-072 |
+| O6 | T-090 |
+| O7 | T-100 |
+| O8 | T-111, T-112 |
+| O9 | T-120 |
+| O10 | T-071, T-072 (the check), and the review pass of every slice |
+
+## Owner actions
+
+Only the owner can do these, in the browser. The chat of each step first reads
+GitHub's documentation for the current names of the settings and gives the
+owner the list click by click. The assistant changes no setting.
+
+**OA-03 (step 3).** Switch on "Keep my email addresses private" and send the
+noreply address shown on the settings page. Expected from the notes:
+`365931684+emmomin2007-ops@users.noreply.github.com`. Recorded in T-040: the
+address exactly as the owner sent it, and the date.
+
+**OA-05 (step 5).** Before pull request 1 is opened:
+
+1. Merge methods: merge commits on; squash merging off; rebase merging off.
+2. Actions: default workflow token read-only; workflows not allowed to create
+   or approve pull requests.
+3. Protect `main`, first step: a pull request is required before merging;
+   required approvals: none, because the owner works alone (GitHub's
+   documentation calls approvals optional); "Do not allow bypassing the above
+   settings" on; forced pushes not allowed; deletion not allowed; "Require
+   linear history" not enabled.
+4. Create the label `owner-approved`.
+
+Recorded in the slice file of S-01: the owner's statement for each item with
+its date, and what GitHub shows publicly about `main`.
+
+**OA-08 (step 8).** After pull request 2 is merged and the job
+`repository-validation-main` is green on that merge: make the check
+`repository-validation` required, with GitHub Actions as its source, and
+require the branch to be up to date before merging. "Require linear history"
+stays off. Recorded in T-090.
+
+**At every pull request (steps 6, 7, 11).** Open it with the title and text the
+chat provides. For pull requests 2 and 3, wait for the green run. After the
+review verdict is committed, apply `owner-approved` after the latest commit.
+For pull requests 2 and 3 the label change starts one more run; wait until it
+is green. Then merge with "Create a merge commit".
+
+## Owner decisions of 2026-12-12 that this plan applies
+
+These are settled. They are not reopened.
+
+1. The approval label is `owner-approved`.
+2. Task classes: `behaviour-change` as the workflow's fallback for an unclear
+   class for T-071, T-072, T-090 and T-111; `docs-only` for all other tasks.
+   The fallback classification does not claim that product behaviour changes.
+3. Workflow section 9.2 applies to tasks of implementation slices, not to
+   Stage 0. No DR-0005.
+4. T-090: the first run of the proof pull request is red and opens a failure
+   chain. Exactly one repair attempt, A1, is authorized: diagnosis first, one
+   commit that restores `tests/README.md`, rerun. If green, the chain closes and
+   the proof pull request is closed unmerged. If red, stop and report. The
+   exception of section 9.2 is not used.
+5. Step 9 evidence: the unmerged proof pull request is the primary evidence.
+   T-090 is updated with it in pull request 3.
+6. Step 12: the report is written into T-120 at its local path. Its archival is
+   the separate later change `stage-0-archive`, after Stage 0 acceptance and
+   before implementation work, with its own explicit start.
+7. DR-0003 is approved for drafting: the complete testing obligations of
+   architecture section 15, Stage 0 deferral only.
+8. DR-0004 is approved for drafting: the approved `windows-port` source is
+   kept; commit identity and tree are verified at step 10; the private-address
+   check before the import is mandatory.
+9. `THIRD_PARTY_NOTICES.md` and T-063 are part of pull request 1, with the
+   attribution evidence. The `claude-skills` discrepancy in workflow section 2
+   stays visible as an unresolved future governance issue.
+10. The review files required by workflow section 11 stay.
+11. Two workflow files, `pr-checks.yml` and `main-checks.yml`, with equivalent
+    inline commands and distinct job names. No script file.
+12. `AGENTS.md` may map all decision records. The architecture status table is
+    not edited.
+13. The check that prevents an unintended root `LICENSE` file stays.
+14. The session-efficiency redesign is separate and comes after Task 2.
+15. Correction at plan approval (finding CP-6): `pr-checks.yml` carries the
+    triggers of workflow section 9, that is, pushes to slice branches, and
+    pull requests when they are opened, updated or their labels change.
+    `main-checks.yml` handles pushes to `main`.
+
+## Units without a merge or without a check
+
+The workflow's lifecycle assumes a check run and a merge for every task. Some
+Stage 0 units have neither. Workflow section 20 says such steps are done by
+hand and recorded. This plan states for each what the status words mean. Hand
+verification is never called a check run.
+
+| Unit | VERIFIED means | ACCEPTED means |
+|---|---|---|
+| T-040 (root commit) | Its criteria are recorded with command output | The owner accepts it in the chat; date recorded |
+| S-01 tasks (pull request 1) | Hand verification recorded; review verdict "approved" | The owner's merge of pull request 1. No check exists yet |
+| S-02 and S-03 tasks | Criteria recorded; `repository-validation` green on the final commit | The owner's merge, and `repository-validation-main` green on that merge |
+| T-090 (proof) | Its criteria are recorded; chain C1 closed green | The owner accepts it in the chat; date recorded |
+| T-120 (report) | The report is written and shown in full | The owner accepts the report; date recorded |
+
+Pull requests 2 and 3 change files of the governance set. Workflow section 12,
+rule 4, says of such runs: "They remain required and must be green, but they
+are evidence for the owner, not the verdict." In Stage 0 the verdict is the
+owner's label after the latest commit and his merge (workflow section 20).
