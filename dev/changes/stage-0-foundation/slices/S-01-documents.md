@@ -1,7 +1,7 @@
 # Slice S-01: documents
 
 ```
-id: S-01   change: stage-0-foundation   status: IN_PROGRESS   branch: slice/stage-0-foundation-S-01
+id: S-01   change: stage-0-foundation   status: IN_REVIEW   branch: slice/stage-0-foundation-S-01
 type: normal
 ```
 
@@ -49,7 +49,7 @@ This is hand verification. It is not called a check run.
 | Label `owner-approved` exists | 2026-12-12, in the chat: the owner created the label with a blank description and answered "done". | Read without a login on 2026-12-12 at 16:03 UTC ("Get a label"): name `owner-approved`; description empty; colour dcb823; not a default label. At 13:41 UTC the same day GitHub answered 404 for it. |
 
 ```
-Implemented (commit):
+Implemented (commit): 385d5b195c1246d084e216725e1c907531d86796 (C1), 3dafdd518612f7bd10581193b482161d5c6d1bc3 (C2), da6fc31f68ff10a157ab13d3f434f05dbea511da (C3), efd08d5dfca85e9887311bb443c9443be227ac8a (C4), 261f1959b0ab043d4e6d2f76cea9d8e02b883baf (C5), b0c259ea4b0cb6339c40ede057ce538d8733400c (C6); all made on 2026-12-14; the seventh commit of the branch writes this line and is named in the text of pull request 1
 Checks passed (run link): none exists before pull request 2; hand verification recorded in T-061, T-062, T-063
 Label applied (time, after commit):
 Accepted (merge commit, tier 2 run): merge commit:        tier 2 run: none exists yet
