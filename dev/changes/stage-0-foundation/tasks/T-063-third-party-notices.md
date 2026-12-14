@@ -1,7 +1,7 @@
 # T-063: third-party notices
 
 ```
-id: T-063   slice: S-01   status: DRAFT   depends_on: [T-061]
+id: T-063   slice: S-01   status: READY   depends_on: [T-061]
 arch_refs: [section 15 licence and distribution gate]
 allowed_paths: [THIRD_PARTY_NOTICES.md,
                 records: dev/changes/stage-0-foundation/tasks/T-063-third-party-notices.md, dev/changes/stage-0-foundation/slices/S-01-documents.md]

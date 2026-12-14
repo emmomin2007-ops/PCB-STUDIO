@@ -1,7 +1,7 @@
 # T-062: AGENTS.md, the entry file
 
 ```
-id: T-062   slice: S-01   status: DRAFT   depends_on: [T-061]
+id: T-062   slice: S-01   status: READY   depends_on: [T-061]
 arch_refs: [status table]
 allowed_paths: [AGENTS.md,
                 records: dev/changes/stage-0-foundation/tasks/T-062-agents-entry-file.md, dev/changes/stage-0-foundation/slices/S-01-documents.md]
