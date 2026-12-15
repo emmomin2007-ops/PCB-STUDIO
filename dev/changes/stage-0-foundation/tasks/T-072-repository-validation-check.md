@@ -1,7 +1,7 @@
 # T-072: repository-validation check
 
 ```
-id: T-072   slice: S-02   status: DRAFT   depends_on: [T-071]
+id: T-072   slice: S-02   status: IN_PROGRESS   depends_on: [T-071]
 arch_refs: [section 1 row 2, section 15 Stage 0 row]
 allowed_paths: [.github/workflows/pr-checks.yml, .github/workflows/main-checks.yml,
                 records: dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md, dev/changes/stage-0-foundation/slices/S-02-repository-validation.md]

@@ -1,0 +1,175 @@
+# Repository validation, tier 2 (dev/WORKFLOW.md, section 9).
+# Runs on every push to main, that is, after every merge.
+# Stage 0: repository validation only (DR-0002). The commands are described in
+# dev/changes/stage-0-foundation/design.md, "The Windows job".
+# The commands of this file and of pr-checks.yml are identical.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  repository-validation-main:
+    runs-on: windows-latest
+    steps:
+      - name: Validate the repository
+        run: |
+          # Repository validation. The rules read the committed tree of the commit of
+          # the event with git. Nothing is checked out. Each rule ends as PASSED, FAILED
+          # or NOT EVALUATED. A FAILED rule prints one error annotation. A rule that is
+          # NOT EVALUATED prints a plain log line. The job passes only if all four rules
+          # passed.
+          Set-StrictMode -Version 3.0
+          $PSNativeCommandUseErrorActionPreference = $false
+          $env:GIT_TERMINAL_PROMPT = '0'
+
+          $eventRef = $env:GITHUB_REF
+          $eventCommit = $env:GITHUB_SHA
+          $repositoryUrl = $env:GITHUB_SERVER_URL + '/' + $env:GITHUB_REPOSITORY
+          $unsafe = '[^A-Za-z0-9._/ -]'
+          $anyCase = [System.Text.RegularExpressions.RegexOptions] 'IgnoreCase, CultureInvariant'
+          $passed = 0
+          $failed = 0
+          $notEvaluated = 0
+
+          # Rule (a): the fetched commit is the commit of the event.
+          # If it is not, no tree of the event is available: rules (b), (c) and (d) are
+          # then reported as NOT EVALUATED, never as passed.
+          $commit = $null
+          $reason = ''
+          if (($eventRef -cnotmatch '^refs/') -or ($eventCommit -cnotmatch '^[0-9a-f]{40}\z')) {
+              $reason = 'the event names no ref or no commit'
+          } else {
+              git init --quiet .
+              if ($LASTEXITCODE -eq 0) {
+                  git remote add origin $repositoryUrl
+              }
+              if ($LASTEXITCODE -eq 0) {
+                  git -c credential.helper= fetch --quiet --no-tags origin $eventRef
+              }
+              if ($LASTEXITCODE -ne 0) {
+                  $reason = 'the ref of the event could not be fetched, git ended with exit code ' + $LASTEXITCODE
+              } else {
+                  $fetched = [string] (git rev-parse --verify --quiet FETCH_HEAD)
+                  if ($fetched -ceq $eventCommit) {
+                      $commit = $eventCommit
+                  } else {
+                      $reason = 'the fetched commit is ' + ($fetched -replace $unsafe, '?') +
+                          ' and the commit of the event is ' + $eventCommit
+                  }
+              }
+          }
+          $refText = $eventRef -replace $unsafe, '?'
+          if ($null -ne $commit) {
+              Write-Output ('rule (a), ref ' + $refText + ': PASSED, the fetched commit is the commit of the event, ' + $commit)
+              $passed = $passed + 1
+          } else {
+              Write-Output ('::error::repository-validation, rule (a), ref ' + $refText + ': FAILED: ' + $reason)
+              $failed = $failed + 1
+          }
+
+          # Rules (b) and (c): the files under each placeholder folder are exactly its
+          # one note. The rule compares the path of each file; it does not read the
+          # content of a file.
+          $placeholders = @(
+              @{ Rule = 'rule (b)'; Folder = 'src/'; Required = 'src/pcbstudio/README.md' },
+              @{ Rule = 'rule (c)'; Folder = 'tests/'; Required = 'tests/README.md' }
+          )
+          foreach ($placeholder in $placeholders) {
+              $rule = $placeholder['Rule']
+              $folder = $placeholder['Folder']
+              $required = $placeholder['Required']
+              $state = ''
+              $detail = ''
+              if ($null -eq $commit) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'no commit of the event is available, see rule (a)'
+              } else {
+                  $found = @(git -c core.quotepath=true ls-tree -r --name-only $commit -- $folder)
+                  if ($LASTEXITCODE -ne 0) {
+                      $state = 'NOT EVALUATED'
+                      $detail = 'git ls-tree ended with exit code ' + $LASTEXITCODE
+                  } elseif (($found.Count -eq 1) -and ($found[0] -ceq $required)) {
+                      $state = 'PASSED'
+                  } else {
+                      $state = 'FAILED'
+                      $shown = @($found | Select-Object -First 10 | ForEach-Object { $_ -replace $unsafe, '?' })
+                      $detail = 'the files under ' + $folder + ' must be exactly ' + $required +
+                          '; found ' + $found.Count + ' file(s)'
+                      if ($shown.Count -gt 0) {
+                          $detail = $detail + ': ' + ($shown -join ', ')
+                      }
+                      if ($found.Count -gt $shown.Count) {
+                          $detail = $detail + ', and ' + ($found.Count - $shown.Count) + ' more'
+                      }
+                  }
+              }
+              if ($state -ceq 'PASSED') {
+                  Write-Output ($rule + ', path ' + $folder + ': PASSED, the only file is ' + $required)
+                  $passed = $passed + 1
+              } elseif ($state -ceq 'FAILED') {
+                  Write-Output ('::error::repository-validation, ' + $rule + ', path ' + $folder + ': FAILED: ' + $detail)
+                  $failed = $failed + 1
+              } else {
+                  Write-Output ($rule + ', path ' + $folder + ': NOT EVALUATED: ' + $detail)
+                  $notEvaluated = $notEvaluated + 1
+              }
+          }
+
+          # Rule (d): the repository root holds no file whose name begins with LICENSE,
+          # LICENCE or COPYING, in any letter case. A file is a root entry of the type
+          # blob. A root folder (type tree) with such a name is not covered by this rule.
+          $state = ''
+          $detail = ''
+          if ($null -eq $commit) {
+              $state = 'NOT EVALUATED'
+              $detail = 'no commit of the event is available, see rule (a)'
+          } else {
+              $rootEntries = @(git -c core.quotepath=true ls-tree $commit)
+              if ($LASTEXITCODE -ne 0) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git ls-tree ended with exit code ' + $LASTEXITCODE
+              } else {
+                  $licenceFiles = @()
+                  foreach ($entry in $rootEntries) {
+                      $fields = $entry -split "`t", 2
+                      $type = ($fields[0] -split ' ')[1]
+                      $name = $fields[1]
+                      if (($type -ceq 'blob') -and ([regex]::IsMatch($name, '^"?(LICENSE|LICENCE|COPYING)', $anyCase))) {
+                          $licenceFiles = $licenceFiles + ($name -replace $unsafe, '?')
+                      }
+                  }
+                  if ($licenceFiles.Count -eq 0) {
+                      $state = 'PASSED'
+                  } else {
+                      $state = 'FAILED'
+                      $shown = @($licenceFiles | Select-Object -First 10)
+                      $detail = 'the repository root must hold no file whose name begins with LICENSE, LICENCE or COPYING' +
+                          '; found ' + $licenceFiles.Count + ' file(s): ' + ($shown -join ', ')
+                      if ($licenceFiles.Count -gt $shown.Count) {
+                          $detail = $detail + ', and ' + ($licenceFiles.Count - $shown.Count) + ' more'
+                      }
+                  }
+              }
+          }
+          if ($state -ceq 'PASSED') {
+              Write-Output 'rule (d), path repository root: PASSED, no root file has a name that begins with LICENSE, LICENCE or COPYING'
+              $passed = $passed + 1
+          } elseif ($state -ceq 'FAILED') {
+              Write-Output ('::error::repository-validation, rule (d), path repository root: FAILED: ' + $detail)
+              $failed = $failed + 1
+          } else {
+              Write-Output ('rule (d), path repository root: NOT EVALUATED: ' + $detail)
+              $notEvaluated = $notEvaluated + 1
+          }
+
+          Write-Output ('repository-validation: ' + $passed + ' of 4 rules passed, ' + $failed + ' failed, ' +
+              $notEvaluated + ' not evaluated')
+          if ($passed -ne 4) {
+              exit 1
+          }
+          exit 0
