@@ -1,7 +1,7 @@
 # T-061: documents and plan
 
 ```
-id: T-061   slice: S-01   status: VERIFIED   depends_on: [T-040]
+id: T-061   slice: S-01   status: ACCEPTED   depends_on: [T-040]
 arch_refs: [status table, sections 1 to 16 (unchanged)]
 allowed_paths: [docs/architecture/ARCHITECTURE.md, docs/architecture/decisions/DR-0001-licence-clarification.md,
                 docs/architecture/decisions/DR-0002-application-bootstrap-deferred.md,
@@ -85,7 +85,7 @@ None.
 ```
 Implemented (commit): 385d5b195c1246d084e216725e1c907531d86796 (C1, the five documents) and 3dafdd518612f7bd10581193b482161d5c6d1bc3 (C2, the 16 plan files), both made on 2026-12-14
 Checks passed: none exists; hand verification: recorded below on 2026-12-14 (done by hand; not a check run). AC1, AC2 and AC3 are met; AC6 is met for C1 and C2; AC4 and AC5 are met except for one sentence each, and these two sentences are DUE, not MET (owner's ruling of 2026-12-14)
-Accepted (merge commit of pull request 1):
+Accepted (merge commit of pull request 1): 7dd824b2edc50d5a1dc4fd4f3d87e1cdd7272115, the owner's merge of 2026-12-14 at 13:38:38 UTC, after his label owner-approved at 13:32:44 UTC; the evidence of the label and of the merge commit stands in the slice file of S-01. The two sentences recorded above as DUE were satisfied on 2026-12-14, before the review of S-01 was complete: the last sentence of AC4 at 10:40 UTC, by section 4 of the text of pull request 1; the second sentence of AC5 with the review commit e4f92b580753a66c5dadabe8007e1edeb813679e (C8), verified from GitHub at 12:23 UTC under the four conditions of the owner's ruling of 2026-12-14
 ```
 
 Hand verification record (DR-0003: done by hand; this is not a check run).

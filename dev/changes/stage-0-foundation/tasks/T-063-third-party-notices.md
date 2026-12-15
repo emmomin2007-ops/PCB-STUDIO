@@ -1,7 +1,7 @@
 # T-063: third-party notices
 
 ```
-id: T-063   slice: S-01   status: VERIFIED   depends_on: [T-061]
+id: T-063   slice: S-01   status: ACCEPTED   depends_on: [T-061]
 arch_refs: [section 15 licence and distribution gate]
 allowed_paths: [THIRD_PARTY_NOTICES.md,
                 records: dev/changes/stage-0-foundation/tasks/T-063-third-party-notices.md, dev/changes/stage-0-foundation/slices/S-01-documents.md]
@@ -78,7 +78,7 @@ None.
 SHA-256 of each source LICENSE file as read (A, B, C, D): d015480e60d1dfcee8bc5ca7fae0e6930f56fbfb5f7cc7461be523c93a1b445c (A), d015480e60d1dfcee8bc5ca7fae0e6930f56fbfb5f7cc7461be523c93a1b445c (B), 0ef2788f38c5da571d5493eaa944745929d3814d9c56a22389ac418e310ba89f (C), 06dcddbb6908a0c6dd4a9e8ec822eea41d5a460a53089fecccc8a68049e99241 (D); read on 2026-12-14 at the recorded commits; each equals the value recorded in the design on 2026-12-12
 Implemented (commit): b0c259ea4b0cb6339c40ede057ce538d8733400c (C6, THIRD_PARTY_NOTICES.md), made on 2026-12-14
 Checks passed: none exists; hand verification: recorded below on 2026-12-14 (done by hand; not a check run). AC1 to AC6 are met
-Accepted (merge commit of pull request 1):
+Accepted (merge commit of pull request 1): 7dd824b2edc50d5a1dc4fd4f3d87e1cdd7272115, the owner's merge of 2026-12-14 at 13:38:38 UTC, after his label owner-approved at 13:32:44 UTC; the evidence of the label and of the merge commit stands in the slice file of S-01
 ```
 
 Hand verification record (DR-0003: done by hand; this is not a check run).

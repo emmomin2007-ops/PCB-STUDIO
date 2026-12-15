@@ -1,7 +1,7 @@
 # T-071: placeholder notes
 
 ```
-id: T-071   slice: S-02   status: DRAFT   depends_on: [T-061]
+id: T-071   slice: S-02   status: IN_PROGRESS   depends_on: [T-061]
 arch_refs: [section 15 Stage 0 row (exit condition deferred by DR-0002)]
 allowed_paths: [src/pcbstudio/README.md, tests/README.md,
                 records: dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md, dev/changes/stage-0-foundation/slices/S-02-repository-validation.md,

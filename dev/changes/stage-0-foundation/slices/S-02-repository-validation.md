@@ -1,7 +1,7 @@
 # Slice S-02: repository validation
 
 ```
-id: S-02   change: stage-0-foundation   status: PLANNED   branch: slice/stage-0-foundation-S-02
+id: S-02   change: stage-0-foundation   status: IN_PROGRESS   branch: slice/stage-0-foundation-S-02
 type: normal
 ```
 
