@@ -1,7 +1,7 @@
 # Slice S-01: documents
 
 ```
-id: S-01   change: stage-0-foundation   status: IN_REVIEW   branch: slice/stage-0-foundation-S-01
+id: S-01   change: stage-0-foundation   status: ACCEPTED   branch: slice/stage-0-foundation-S-01
 type: normal
 ```
 
@@ -51,6 +51,6 @@ This is hand verification. It is not called a check run.
 ```
 Implemented (commit): 385d5b195c1246d084e216725e1c907531d86796 (C1), 3dafdd518612f7bd10581193b482161d5c6d1bc3 (C2), da6fc31f68ff10a157ab13d3f434f05dbea511da (C3), efd08d5dfca85e9887311bb443c9443be227ac8a (C4), 261f1959b0ab043d4e6d2f76cea9d8e02b883baf (C5), b0c259ea4b0cb6339c40ede057ce538d8733400c (C6); all made on 2026-12-14; the seventh commit of the branch writes this line and is named in the text of pull request 1
 Checks passed (run link): none exists before pull request 2; hand verification recorded in T-061, T-062, T-063
-Label applied (time, after commit):
-Accepted (merge commit, tier 2 run): merge commit:        tier 2 run: none exists yet
+Label applied (time, after commit): owner-approved, applied by the owner (emmomin2007-ops) on 2026-12-14 at 13:32:44 UTC (GitHub's event "labeled", id 39303343785), after the latest commit e4f92b580753a66c5dadabe8007e1edeb813679e (C8, the review commit: committed at 12:13:02 UTC, pushed at 12:21:55 UTC); after the label nothing was committed or pushed to the branch
+Accepted (merge commit, tier 2 run): merge commit: 7dd824b2edc50d5a1dc4fd4f3d87e1cdd7272115, made by GitHub when the owner merged pull request 1 on 2026-12-14 at 13:38:38 UTC with "Create a merge commit" (GitHub's event "merged", id 39304034652); first parent eb81b8b1131e380cad819b72a48dba84e721ac66 (the root commit), second parent e4f92b580753a66c5dadabe8007e1edeb813679e (C8), tree 2403db3c71b9817eb7dc11e6cff02e1d2c87b570 (the tree of C8); author emmomin2007-ops with the account's noreply address, committer GitHub <noreply@github.com>, GitHub's signature (verified), GitHub's default message, unchanged, without trailers; the owner's ruling 4 of 2026-12-14 accepts this form for the GitHub-generated merge commits of the Stage 0 pull requests 1, 2 and 3 (the ruling is recorded in SESSION_NOTES.md and quoted word for word in the text of pull request 2); read from GitHub without a login on 2026-12-14 and on 2026-12-15, no difference from the ruling        tier 2 run: none exists for this merge, because no workflow file existed before pull request 2 (DR-0003)
 ```

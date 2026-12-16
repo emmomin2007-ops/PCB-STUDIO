@@ -1,7 +1,7 @@
 # T-071: placeholder notes
 
 ```
-id: T-071   slice: S-02   status: DRAFT   depends_on: [T-061]
+id: T-071   slice: S-02   status: VERIFIED   depends_on: [T-061]
 arch_refs: [section 15 Stage 0 row (exit condition deferred by DR-0002)]
 allowed_paths: [src/pcbstudio/README.md, tests/README.md,
                 records: dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md, dev/changes/stage-0-foundation/slices/S-02-repository-validation.md,
@@ -73,7 +73,7 @@ None.
 ## Evidence
 
 ```
-Implemented (commit):
-Checks passed (run link):
+Implemented (commit): 7cb95fb7a2686db1e90c20fecf842b39207b129f (K1, the acceptance evidence of S-01) and f0245a8736791947d94a7dc4c802a655b45c3d21 (K2, the two placeholder notes), both made on 2026-12-15
+Checks passed (run link): none exists at this commit: the check enters the branch with T-072. Hand verification on 2026-12-15 (done by hand; this is not a check run): AC1 and AC2 are met: "git ls-tree -r --name-only f0245a8736791947d94a7dc4c802a655b45c3d21 -- src/ tests/" prints exactly src/pcbstudio/README.md and tests/README.md. AC3 is met: each note holds the sentence "They are placeholders, not a buildable application." and the words "no code, no build file, no test framework, no dependency", says that the first implementation slice selects the application stack, and names no language, framework or tool; SHA-256 of src/pcbstudio/README.md: e330019b9072d8198fcafdbcad6b45d8f7c55daa09b7b47bbf7de31a014ec456; SHA-256 of tests/README.md: 87e113f0822987aba56283605cf5d924605df7bc8b81ae5e6f466a1380c9fb6e. AC4 is met: K1 adds no file, K2 adds exactly these two files, and the commit that writes this line adds none. DUE, not MET: "repository-validation" green on the final commit of pull request 2. By the owner's ruling for T-071 (his heading: "T-071 verification ruling (2026-12-14)"; given in the chat on 2026-12-15) this is an obligation of the completion of slice S-02, and it must be satisfied before the review of S-02 is considered complete. The ruling is recorded in SESSION_NOTES.md and quoted word for word in the text of pull request 2
 Accepted (merge commit of pull request 2; run of repository-validation-main):
 ```

@@ -1,7 +1,7 @@
 # T-062: AGENTS.md, the entry file
 
 ```
-id: T-062   slice: S-01   status: VERIFIED   depends_on: [T-061]
+id: T-062   slice: S-01   status: ACCEPTED   depends_on: [T-061]
 arch_refs: [status table]
 allowed_paths: [AGENTS.md,
                 records: dev/changes/stage-0-foundation/tasks/T-062-agents-entry-file.md, dev/changes/stage-0-foundation/slices/S-01-documents.md]
@@ -85,7 +85,7 @@ None.
 ```
 Implemented (commit): efd08d5dfca85e9887311bb443c9443be227ac8a (C4, AGENTS.md), made on 2026-12-14
 Checks passed: none exists; hand verification: recorded below on 2026-12-14 (done by hand; not a check run). AC1 to AC9 are met; AC10 is met in its first clause, and its second clause is DUE, not MET (owner's ruling of 2026-12-14)
-Accepted (merge commit of pull request 1):
+Accepted (merge commit of pull request 1): 7dd824b2edc50d5a1dc4fd4f3d87e1cdd7272115, the owner's merge of 2026-12-14 at 13:38:38 UTC, after his label owner-approved at 13:32:44 UTC; the evidence of the label and of the merge commit stands in the slice file of S-01. The second clause of AC10, recorded above as DUE, was satisfied on 2026-12-14 with 8e8201bc437ed1c1872207da13a1d5c7b7675eb2 (C7), when T-063 became VERIFIED; it is recorded in the record of T-063, part G
 ```
 
 Hand verification record (DR-0003: done by hand; this is not a check run).
