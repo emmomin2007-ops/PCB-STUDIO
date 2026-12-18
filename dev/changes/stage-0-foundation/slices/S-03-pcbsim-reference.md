@@ -1,7 +1,7 @@
 # Slice S-03: PCBSim reference
 
 ```
-id: S-03   change: stage-0-foundation   status: PLANNED   branch: slice/stage-0-foundation-S-03
+id: S-03   change: stage-0-foundation   status: IN_PROGRESS   branch: slice/stage-0-foundation-S-03
 type: normal
 ```
 

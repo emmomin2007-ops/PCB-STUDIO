@@ -1,7 +1,7 @@
 # T-100: PCBSim audit record
 
 ```
-id: T-100   slice: S-03   status: DRAFT   depends_on: [T-090]
+id: T-100   slice: S-03   status: IN_PROGRESS   depends_on: [T-090]
 arch_refs: [section 1 rows 4, 5 and 9, section 13 R7, section 15 licence and distribution gate]
 allowed_paths: [docs/licences/PCBSIM-AUDIT.md, docs/licences/PCBSIM-SHA256.txt,
                 docs/architecture/decisions/DR-0004-pcbsim-reference-import.md,
