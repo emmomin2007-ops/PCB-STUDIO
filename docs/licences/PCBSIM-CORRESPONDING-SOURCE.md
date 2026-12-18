@@ -1,5 +1,43 @@
 # PCBSim: corresponding source of the bundled WebAssembly binary
 
+## Open CASCADE notice
+
+**The WebAssembly binary `occt-import-js.wasm` described in this
+document makes use of or is based on facilities provided by the Open
+CASCADE Technology software, version 7.6.1.**
+
+- In this repository the binary is `package/dist/occt-import-js.wasm`
+  inside the archive
+  `reference/corresponding-source/occt-import-js-0.0.23.tgz`: 7,604,031
+  bytes, SHA-256
+  `33391fc9d94ea5c869a6718488bf0a9a464222bac9bdc764dfe1690cef281952`.
+- PCBSim, commit `a297f9282ab2bb21078d57fa4ffb954c3ac32449`, bundles the
+  same binary, byte for byte, as
+  `src/pcbsim/ui/vendor/occt-import-js.wasm`. After the import (T-111)
+  that copy sits at
+  `reference/pcbsim/src/pcbsim/ui/vendor/occt-import-js.wasm`. This
+  notice applies to both copies.
+- Open CASCADE Technology 7.6.1 is licensed under the GNU Lesser General
+  Public License, version 2.1 (LGPL-2.1), with the Open CASCADE
+  Exception, version 1.0. The exception text is
+  `docs/licences/third-party/open-cascade-7.6.1/OCCT_LGPL_EXCEPTION.txt`.
+  The LGPL-2.1 text is
+  `OCCT-d2abb6d844231cb8f29be6894440874a4700e4a5/LICENSE_LGPL_21.txt`
+  inside the Open CASCADE archive and `package/dist/license.occt.txt`
+  inside the occt-import-js archive.
+- The corresponding source is in this repository:
+  `reference/corresponding-source/OCCT-V7_6_1.tar.gz`, the source of
+  Open CASCADE Technology 7.6.1, and
+  `reference/corresponding-source/occt-import-js-0.0.23.tgz`, the
+  package of occt-import-js 0.0.23 with its C++ source and build
+  scripts. The sections below describe both archives.
+- occt-import-js 0.0.23 has its own licence, given below; the two
+  licences stay separate.
+- This notice is an attribution. It does not decide whether the
+  conditions of LGPL-2.1 and of the Open CASCADE Exception are met.
+
+---
+
 Record of task T-100 (Stage 0, step 10), written on 2026-12-18. It is a
 record, not legal advice. It states no licence for PCBStudio (DR-0001),
 merges no licence with another and is not the owner's licence ruling:
