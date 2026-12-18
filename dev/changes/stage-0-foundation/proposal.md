@@ -31,7 +31,10 @@ At the end of Stage 0 the public repository `emmomin2007-ops/PCB-STUDIO` shows:
 - **O6.** Protection is proven: a direct push is refused; a pull request with a
   failing check cannot merge; only "Create a merge commit" is offered. (Step 9.)
 - **O7.** The PCBSim audit record exists and was shown to the owner before any
-  import. (Step 10.)
+  import. The supplementary licence documents of the components that PCBSim
+  bundles and the corresponding source of its WebAssembly binary are in the
+  repository, outside `reference/pcbsim/`, each component kept separate
+  (owner's decisions of 2026-12-18). (Step 10.)
 - **O8.** PCBSim is in `reference/pcbsim/` with its complete history,
   unchanged, pinned by the reference-integrity check. The licence inventory is
   started. The notices file carries PCBSim's entry. (Step 11.)
@@ -93,6 +96,9 @@ None. Stage 0 has no product content.
 - The approval does not authorize Stage 0 execution, repository contact, the
   root commit, changes of browser settings or any later task. Each still
   needs its own explicit start.
+- Plan change of 2026-12-18: see "Owner decisions of 2026-12-18 that change
+  this plan" below. The owner approved its exact text before it was
+  committed.
 
 ## The locked sequence, word for word
 
@@ -161,7 +167,7 @@ slice).
 | 7 | Slice S-02: tasks T-071, T-072 | Assistant prepares; review chat; owner opens, labels, merges when green |
 | 8 | Owner action OA-08 | Owner |
 | 9 | Task T-090, no slice | Assistant and owner |
-| 10 | Task T-100, first task of slice S-03 | Assistant; shown to the owner before any import |
+| 10 | Task T-100, first task of slice S-03, with the supplementary licence documents and the corresponding source | Assistant; shown to the owner before any import |
 | 11 | Slice S-03: tasks T-111, T-112, with the record of T-100 | Assistant prepares; review chat; owner opens, labels, merges |
 | 12 | Task T-120, no slice | Assistant writes; owner accepts |
 
@@ -259,6 +265,36 @@ These are settled. They are not reopened.
     triggers of workflow section 9, that is, pushes to slice branches, and
     pull requests when they are opened, updated or their labels change.
     `main-checks.yml` handles pushes to `main`.
+
+## Owner decisions of 2026-12-18 that change this plan
+
+Decided by the owner on 2026-12-18 in the step 10 chat. They change T-100,
+T-112, this proposal, the design and the slice file of S-03. The locked
+sequence is unchanged, and no task is added.
+
+1. T-100 is "PCBSim audit record, supplementary licence documents and
+   corresponding source". Besides the audit record it places the separately
+   preserved third-party licence documents of the components that PCBSim
+   bundles in `docs/licences/third-party/`, one folder per component, and the
+   corresponding source of the bundled WebAssembly binary in
+   `reference/corresponding-source/`, with its record. Nothing is added
+   inside `reference/pcbsim/`.
+2. T-100's class is the `behaviour-change` fallback for an unclear class. It
+   does not claim that PCBStudio product behaviour changes. For T-100 this
+   replaces `docs-only` of decision 2 of 2026-12-12.
+3. T-100 gains AC13 and four separate stages: its findings recorded; the
+   owner's final AC9 ruling; his AC12 approval and go; his separate start of
+   T-111. T-100 is never VERIFIED while AC9 is open.
+4. T-071 stays VERIFIED and untouched until the owner decides separately.
+5. Each third-party component and its licence stay separate. No licence is
+   merged, and nothing says that PCBStudio inherits one (DR-0001).
+6. T-112 names each bundled component in the licence inventory and in the
+   notices file, each with its own licence, and every supplementary file of
+   T-100 with its path and SHA-256 (its AC1 and AC4 extended, AC7 new). Its
+   dependencies and allowed paths are unchanged.
+7. Pull request 3 is expected to change 294 paths against `main`, or 295 if
+   the owner accepts T-071 separately (design, "Exact file lists"). Any
+   other path stops the work.
 
 ## Units without a merge or without a check
 

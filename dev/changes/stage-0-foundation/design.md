@@ -41,16 +41,19 @@ None. Stage 0 creates no application module. It creates repository paths:
 | `THIRD_PARTY_NOTICES.md` | Notices and attribution evidence | no |
 | `docs/architecture/ARCHITECTURE.md` | The frozen architecture, unchanged | yes |
 | `docs/architecture/decisions/` | DR-0001 to DR-0004 | yes |
-| `docs/licences/` | PCBSim audit record, SHA-256 list, licence inventory | no |
+| `docs/licences/` | PCBSim audit record, SHA-256 list, licence inventory, record of the corresponding source; in `third-party/`, the supplementary licence documents, one folder per bundled component | no |
 | `dev/WORKFLOW.md` | Workflow revision 4, unchanged | yes |
 | `dev/changes/stage-0-foundation/` | This plan and its records | no |
 | `.github/workflows/` | `pr-checks.yml`, `main-checks.yml` | yes |
 | `src/pcbstudio/`, `tests/` | One placeholder note each | no |
 | `reference/pcbsim/` | PCBSim, unchanged, read-only reference | no |
+| `reference/corresponding-source/` | The corresponding source of the WebAssembly binary that PCBSim bundles: two archives, unchanged | no |
 
-`docs/licences/` and `reference/pcbsim/` are not named in workflow section 4.
-The locked sequence requires what they hold; this plan gives them a path. No
-path that section 4 names is changed.
+`docs/licences/`, `reference/pcbsim/` and `reference/corresponding-source/` are
+not named in workflow section 4. The locked sequence requires what the first
+two hold; the owner's decisions of 2026-12-18 add `docs/licences/third-party/`
+and `reference/corresponding-source/`. This plan gives them a path. No path
+that section 4 names is changed.
 
 "this specification in operational form" (workflow section 4, `dev/WORKFLOW.md`)
 is read as the specification itself, unchanged. No second version is written.
@@ -69,6 +72,8 @@ is read as the specification itself, unchanged. No second version is written.
 | Repair attempts | The attempt log of the task file |
 | Proof of protection | The unmerged proof pull request, and T-090 |
 | PCBSim origin | `docs/licences/PCBSIM-AUDIT.md`, `docs/licences/PCBSIM-SHA256.txt`, DR-0004, the origin row below |
+| Supplementary licence documents of the bundled components | `docs/licences/third-party/`, one folder per component; the SHA-256 of each file in the audit record |
+| Corresponding source of the bundled WebAssembly binary | `reference/corresponding-source/`; its record, `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md`; the origin rows below |
 | Stage 0 report | T-120 |
 | State between chats | `SESSION_NOTES.md` on the owner's PC |
 
@@ -97,6 +102,7 @@ the local file of T-120 (owner's decision 6).
 | The run after repair attempt A1 is red | Stop and report; no second attempt without the owner's approval |
 | GitHub accepts the direct push of T-090 | Stop and report; nothing is forced back |
 | The audit finds a source mismatch, the owner's private address, a missing licence file, an unsuitable licence or content GitHub refuses | Stop and ask before any import |
+| A supplementary licence document or source archive differs from its authoritative source, or an archive is larger than 100 MiB | Stop and ask before its commit; nothing is put in its place (T-100, AC13; assumption A30) |
 | An accepted document no longer has its fingerprint | Stop and ask |
 | The fetched commit is not the commit of the event (the branch moved during the run) | The job fails with that message. Rule: no push to a branch while its run is in progress |
 | The review verdict is "needs revision" or "blocked" | No label and no merge; the findings are handled under workflow section 11 |
@@ -176,17 +182,21 @@ Sources marked [G1] to [K5] are listed under "Sources read on 2026-12-12".
 | A27 | The failure details of a red run can be read without a login | behaviour | unknown | Workflow section 18, to-confirm item 8. Settled at T-090 | none: if they cannot be read, the owner reads the log in the browser |
 | A28 | The branch filter `slice/**` matches every slice branch name, and pull requests have the activity types `opened`, `reopened`, `synchronize`, `labeled` and `unlabeled` | behaviour | holds | [G6]: "Matches zero or more of any character."; [G5] lists these activity types | T-072 |
 | A29 | When one commit has two results named `repository-validation`, one from the push and one from the pull request, the required check is satisfied when both are green | behaviour | unknown | Workflow section 18, to-confirm item 3. Observed at pull request 2, before the check is required, and at pull request 3 | none: a merge is made only when the merge box allows it; if the box stays blocked while every result is green, work stops and the owner is asked |
+| A30 | The source archive of Open CASCADE 7.6.1, tag `V7_6_1`, commit `d2abb6d844231cb8f29be6894440874a4700e4a5`, is one file of at most 100 MiB, so GitHub accepts it | data | unknown | GitHub blocks files larger than 100 MiB (its documentation on large files, read by T-100 on 2026-12-18). Settled by T-100 from the fetched file, before its archive commit | T-100 |
 
 No assumption has the verdict `conflicts`. Every `unknown` is settled by a task
 that its dependents name in `depends_on` (A21 to A25: T-100), or by the owner's
 statement before the task can start (A26). Nothing relies on A27 and A29: both
-are observed on the repository, each with a stop rule.
+are observed on the repository, each with a stop rule. A30 is settled by T-100
+itself before the commit that relies on it.
 
 ## Reused code and origin
 
 | Piece | Source repository and commit | Paths and symbols | Licence and date checked | Form | SHA-256 of each file | Receiving module |
 |---|---|---|---|---|---|---|
 | PCBSim, complete | `https://github.com/emmomin2007-ops/pcb-tester`, branch `windows-port`, commit `a297f92` (40-character form by T-100) | The whole tree `9bb700b53f94c33268f50d468aaa13fbb38029b1` and the 196 commits that lead to it | Not yet read for this record. T-100 reads it at the source and writes it here with the date | Copied unchanged, as a read-only reference | Listed by T-100 in `docs/licences/PCBSIM-SHA256.txt` | None. `reference/pcbsim/` is not a module (DR-0004) |
+| occt-import-js 0.0.23, the npm package of the WebAssembly binary that PCBSim bundles, kept as its corresponding source | `https://registry.npmjs.org/occt-import-js/-/occt-import-js-0.0.23.tgz`; its `gitHead` is commit `c2148e54b456b571238d35cac037d304053d64b2` of `https://github.com/kovacsv/occt-import-js`, tag `0.0.23` | The whole package file, as `reference/corresponding-source/occt-import-js-0.0.23.tgz` | LGPL-2.1, the `license` field of the package metadata of version 0.0.23, read on 2026-12-18. The licence check by hand stays open until the owner's AC9 ruling (T-100) | Copied unchanged, as one archive; not unpacked, built or run | Recorded by T-100 in `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` in or before the commit that brings the file in; the file also matches npm's SHA-512 integrity value for the package | None. Not a module; nothing is built from it |
+| Open CASCADE Technology 7.6.1, the library inside that binary, kept as its corresponding source | `https://git.dev.opencascade.org/repos/occt.git`, commit `d2abb6d844231cb8f29be6894440874a4700e4a5`, the submodule commit of occt-import-js at `c2148e54b456b571238d35cac037d304053d64b2`; on the mirror `https://github.com/Open-Cascade-SAS/OCCT`, tag `V7_6_1` points to that commit | A source archive of that commit, as `reference/corresponding-source/OCCT-V7_6_1.tar.gz` | LGPL-2.1 with the Open CASCADE Exception 1.0: `LICENSE_LGPL_21.txt` and `OCCT_LGPL_EXCEPTION.txt` at that commit, read on 2026-12-18. The licence check by hand stays open until the owner's AC9 ruling (T-100) | Copied unchanged, as one archive; not unpacked, built or run | Recorded by T-100 in `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` in or before the commit that brings the file in | None. Not a module; nothing is built from it |
 
 Deliberate differences from the original, each with its test: none.
 
@@ -194,8 +204,10 @@ Findings: none. The import characterizes nothing; steps 2 to 6 of workflow
 section 8.1 begin when a piece is taken from the reference copy into a module
 (DR-0004).
 
-T-100 completes this row before any code is taken (workflow 8.1, step 1).
-T-111 depends on T-100.
+T-100 completes the row of PCBSim before any code is taken (workflow 8.1,
+step 1). The rows of the two archives are written by the plan change of
+2026-12-18, before either archive is committed; the commit that brings an
+archive in carries `Origin:` (workflow 8.1, step 6). T-111 depends on T-100.
 
 ## Third-party text in the documents of pull request 1
 
@@ -384,7 +396,19 @@ New:
   the number of files.
 - `docs/licences/PCBSIM-AUDIT.md`
 - `docs/licences/PCBSIM-SHA256.txt`
+- `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md`
 - `docs/licences/LICENCE-INVENTORY.md`
+- `docs/licences/third-party/open-cascade-7.6.1/OCCT_LGPL_EXCEPTION.txt`
+- `docs/licences/third-party/chevrotain-9.0.1/LICENSE.txt`
+- `docs/licences/third-party/chevrotain-9.0.1/NOTICE.txt`
+- `docs/licences/third-party/qemu-esp-develop-9.2.2-20261109/COPYING`
+- `docs/licences/third-party/qemu-esp-develop-9.2.2-20261109/accel-tcg-MIT-NOTICE.txt`
+- `docs/licences/third-party/graphify-0.9.124/LICENSE`
+- `docs/licences/third-party/graphify-0.9.124/NOTICE`
+- `docs/licences/third-party/graphify-0.9.124/LICENSE-MIT`
+- `docs/licences/third-party/jquery-3.6.0/LICENSE.txt`
+- `reference/corresponding-source/occt-import-js-0.0.23.tgz`
+- `reference/corresponding-source/OCCT-V7_6_1.tar.gz`
 - `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md`
 - `dev/changes/stage-0-foundation/diagnosis/T-090-C1-A1.md`
 - `dev/changes/stage-0-foundation/reviews/S-03.md`
@@ -393,16 +417,28 @@ Changed:
 
 - `.github/workflows/pr-checks.yml` (reference-integrity step)
 - `.github/workflows/main-checks.yml` (the same step)
-- `THIRD_PARTY_NOTICES.md` (PCBSim's entry)
-- `dev/changes/stage-0-foundation/design.md` (origin row; verdicts of A21 to A25)
+- `THIRD_PARTY_NOTICES.md` (PCBSim's entry; one entry per bundled component)
+- `dev/changes/stage-0-foundation/proposal.md` (the plan change of 2026-12-18)
+- `dev/changes/stage-0-foundation/design.md` (the plan change of 2026-12-18;
+  then the origin row of PCBSim, A20 to A25, A27, A10 and the verdict of A30)
 - `dev/changes/stage-0-foundation/slices/S-02-repository-validation.md`
-- `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 - `dev/changes/stage-0-foundation/tasks/T-090-proof-of-protection.md`
 - `dev/changes/stage-0-foundation/slices/S-03-pcbsim-reference.md`
 - `dev/changes/stage-0-foundation/tasks/T-100-pcbsim-audit-record.md`
 - `dev/changes/stage-0-foundation/tasks/T-111-pcbsim-reference-import.md`
 - `dev/changes/stage-0-foundation/tasks/T-112-licence-inventory-and-notices.md`
+
+Changed only if the owner accepts T-071 separately; until then it stays
+VERIFIED and unchanged (owner's decision of 2026-12-18):
+
+- `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
+
+Expected changed paths against `main`, compared with
+`git diff --name-status main...<head>` and with the pull request's file list
+read through the API: 294, that is the 264 files of `reference/pcbsim/`, 18
+other new files and 12 changed files; 295 if T-071 is accepted separately.
+Any other path stops the work.
 
 Commits: the 196 source commits, unchanged; one integration commit of ours; our
 own commits.
@@ -590,3 +626,34 @@ approved this plan on 2026-12-12, with one correction: finding CP-6. The
 correction is incorporated in this file, in the proposal, in the slice files
 of S-02 and S-03 and in T-072, T-090 and T-111. Approval of the plan is not
 permission to carry it out.
+
+### Plan change of 2026-12-18
+
+The owner's decisions of 2026-12-18 (proposal, "Owner decisions of 2026-12-18
+that change this plan") change T-100, T-112, the proposal, this design and the
+slice file of S-03. The mechanical checks were run again on 2026-12-18 on the
+changed plan, read-only. The tables above keep the result of 2026-12-12.
+
+| Check | Result on 2026-12-18 |
+|---|---|
+| Every outcome maps to a task; every task serves an outcome | 10 outcomes, 11 tasks: complete. O7 is extended and stays with T-100 |
+| Every listed file is owned by a task of its unit | Pull request 3: the 264 files of `reference/pcbsim/`, 18 other new files and 12 changed files. The 12 new files of the supplementary licence documents and the corresponding source belong to T-100. `proposal.md` changes only in the plan-change commit (`Task: none`, `Kind: plan`), which also changes the plan text of T-100, T-112, S-03 and this design |
+| Every allowed path appears in a file list | Complete. T-071 stays in the allowed paths of T-100; its file changes only if the owner accepts T-071 separately |
+| Dependencies point to earlier tasks only | Complete; no dependency changed |
+| Classes equal the owner's decision | 5 fallback (T-071, T-072, T-090, T-100, T-111), 6 `docs-only`; each fallback task carries the two statements of CP-1 |
+| Every technical assumption has a verdict and a source; none is `conflicts` | 30 rows: 21 `holds`, 9 `unknown`. A30 is new; T-100 settles it before the commit that relies on it |
+| Every quotation of 25 or more characters is word for word in its source | The quotations added on 2026-12-18: all found |
+| The plan states no licence for PCBSim and names no application language or stack | Nothing found. Licences of bundled components are named where the owner's decisions of 2026-12-18 name them. The WebAssembly binary and the npm package are named only as a bundled component of PCBSim and its source, not as PCBStudio's stack |
+| Acceptance criteria | 91, in 11 tasks: AC13 of T-100 and AC7 of T-112 are new |
+| Changed paths of pull request 3 against `main` | 294 expected; 295 if T-071 is accepted separately |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-24 | O10 says that the repository holds no application code, build file, test framework or dependency. `reference/pcbsim/` holds PCBSim's code, and the two archives hold third-party code in packed form | O10; locked step 11; the owner's decisions of 2026-12-18 | O10 is not changed. It is read as PCBStudio's own application: the copy and the archives are third-party material, kept unchanged and never built, run or used as a dependency |
+| CP-25 | `docs/licences/third-party/` and `reference/corresponding-source/` are not named in workflow section 4, and five of the new files have names that begin with `LICENSE` or `COPYING` | Workflow section 4; rule (d) of the Windows job | As CP-11: no path that section 4 names is changed. Rule (d) reads only the repository root, so these files below the root do not trip it |
+| CP-26 | The commit that brings an archive in carries `Origin:`, and workflow 8.1 asks for a matching row "in the design and in the module's `SPEC.md`". No module receives the archives, so no `SPEC.md` exists; DR-0004 covers this case only for the PCBSim import | Workflow 8.1, step 6 and "Mechanical"; DR-0004 | As for the reference copy (DR-0004: "The reference copy is not a module."), the two origin rows in this design and `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` are the origin record. The workflow and DR-0004 are not edited |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.
