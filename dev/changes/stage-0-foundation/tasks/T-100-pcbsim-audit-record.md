@@ -195,14 +195,98 @@ None.
 ## Evidence
 
 ```
-Source commit (40 characters):
-Tree:                              Commits reachable:
-Licence as read (path, name, date):
-Private-address check (owner's confirmation, date):
-Licence check by hand (AC9): result per component; the owner's final ruling (date):
-Supplementary licence documents and corresponding source (AC13; SHA-256 in the audit record), commits:
-Shown to the owner (date); his go for the import (date):
-Implemented (commit):
-Checks passed (run link):
+Source commit (40 characters): a297f9282ab2bb21078d57fa4ffb954c3ac32449, in https://github.com/emmomin2007-ops/pcb-tester, branch windows-port; read anonymously on 2026-12-18 (docs/licences/PCBSIM-AUDIT.md, section 1)
+Tree: 9bb700b53f94c33268f50d468aaa13fbb38029b1        Commits reachable: 196
+Licence as read (path, name, date): LICENSE, the text of the GNU Affero General Public License, version 3, and pyproject.toml, license = "AGPL-3.0-or-later"; AGPL-3.0-or-later; read on 2026-12-18 (section 2)
+Private-address check (owner's confirmation, date): every distinct author and committer identity of the 196 commits, and the email addresses found in commit messages and files, were shown to the owner in the chat only on 2026-12-18 and are written into no file; he compared them privately with his private address, which was neither asked for nor recorded; his confirmation of 2026-12-18: No match. A24 holds
+Licence check by hand (AC9): result per component; the owner's final ruling (date): the reading per component is in docs/licences/PCBSIM-AUDIT.md, section 8; the owner's final ruling of 2026-12-18 stands word for word below and in that section: a limited approval of keeping and publishing the exact, unchanged PCBSim snapshot at a297f9282ab2bb21078d57fa4ffb954c3ac32449 as a separate, read-only archival and reference component, with its licence files, notices and the supplementary corresponding-source material; its five limitations stay unresolved and are not waived; it authorizes no reuse of PCBSim code in PCBStudio, is not legal advice and selects no licence for PCBStudio
+Supplementary licence documents and corresponding source (AC13; SHA-256 in the audit record), commits: 7b4b06dad17a2167cff18763c5c162b1b98171cd (8 licence and NOTICE files and the 2 archives), 6a88c3135b70ddc467dc213cbaebbb8b8cd49787 (the corresponding-source record and the QEMU MIT notice) and c2d4aeb4a97047cadf3113923cafe46873f4c285 (the Open CASCADE notice in the corresponding-source record, added by the owner's decision of 2026-12-18 before the branch was first pushed); 12 files, each with its bytes, SHA-256 and commit in docs/licences/PCBSIM-AUDIT.md, section 10; the archives entered one commit before their record, a deviation that the owner accepted on 2026-12-18 and that is recorded there
+Shown to the owner (date); his go for the import (date): the audit record and DR-0004 as committed in 46d8ea08bb89d0058c2b009b3fb686c787f49dfe, reviewed by the owner on 2026-12-18; his go (AC12) of 2026-12-18: GO, word for word below, with one condition: the prominent Open CASCADE attribution notice required by T-112 AC4 must be present no later than the introduction of the binary through T-111, and the binary must not become publicly available without that notice and its corresponding-source materials. How the owner accounted for the condition, by his decisions of 2026-12-18: in step 11, T-112, depending on T-100 only, comes before T-111, which depends on T-100 and T-112, a plan change that is the first activity of step 11; and because the occt-import-js archive holds the same binary, commit c2d4aeb4a97047cadf3113923cafe46873f4c285 added an Open CASCADE notice for it to the corresponding-source record before the branch was first pushed. The go does not start T-111: it needs the owner's separate, explicit authorization
+Implemented (commit): c2d4aeb4a97047cadf3113923cafe46873f4c285, made on 2026-12-18, the last commit that brings files of this task; its other commits are 3149886d72e09afe420f3bf77bdb5d47d0bb5b0b (Kind: status, with the acceptance records of S-02), 7b4b06dad17a2167cff18763c5c162b1b98171cd, 6a88c3135b70ddc467dc213cbaebbb8b8cd49787 and 46d8ea08bb89d0058c2b009b3fb686c787f49dfe; the plan change c00dee9a469e72df42ee771e2c095c2e7212585d (Task: none) widened the task; the commit that writes this line records the owner's decisions and the evidence and changes no supplementary file
+Checks passed (run link): https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50288659656 (event push of 2026-12-18, created 11:46:15 UTC; event commit, GITHUB_SHA, c2d4aeb4a97047cadf3113923cafe46873f4c285; job repository-validation 155112943927 on windows-latest; check run of GitHub Actions, app 15368, 0 annotations), success: 4 of 4 rules passed, 0 failed, 0 not evaluated, read by the owner on the job page on 2026-12-18 (page lines 158 to 162) and accepted by him that day; the push started exactly this one run. DUE, not MET: the run of repository-validation on the commit that writes this line, after its push. T-100 becomes VERIFIED only when that run is green; the status line VERIFIED is then written by a commit of Kind: status that changes status and evidence lines only. These runs are repository validation, not an application build or test (DR-0002)
 Accepted: written by the later change stage-0-archive
+```
+
+### Record of AC1 to AC13
+
+```
+AC1: MET. The source is verified and recorded (docs/licences/PCBSIM-AUDIT.md, section 1): commit a297f9282ab2bb21078d57fa4ffb954c3ac32449, which begins with a297f92; tree 9bb700b53f94c33268f50d468aaa13fbb38029b1; 196 commits reachable. No value differed.
+AC2: MET. LICENSE and pyproject.toml at the commit; AGPL-3.0-or-later; read on 2026-12-18 (section 2).
+AC3: MET. The bundled components are listed with their paths and where each licence was read; open points are listed as open (section 4).
+AC4: MET. PCBSim's licence file LICENSE and its notices are in the source tree, and their paths are recorded (section 3).
+AC5: MET. The identities and addresses were shown to the owner in the chat only, on 2026-12-18, and copied into no file; his confirmation of 2026-12-18: No match (section 9).
+AC6: MET. No submodule link, symbolic link or large-file pointer; 264 files, 13,628,620 bytes; the largest files; nothing that GitHub would refuse (section 5).
+AC7: MET. docs/licences/PCBSIM-SHA256.txt has 264 lines for 264 files, computed from the Git objects and sorted by path; SHA-256 6b62669588c4e137739481cd09dc460eb74453c740e7d16c96ffd9979dbb78bd (section 6).
+AC8: MET. Points (a) to (e) of DR-0004 are stated with the exact commands and the subtree-merge sequence; they run against the integration commit after the import (T-111) and have not been run (section 7).
+AC9: MET by the owner's final ruling of 2026-12-18, recorded word for word below and in section 8. It is a limited approval of keeping and publishing the unchanged copy with its notices, as a separate, read-only archival and reference component. It does not declare every licensing or provenance question resolved; its five limitations stay unresolved and are not waived. Nothing is described as compliant.
+AC10: MET. DR-0004 carries the 40-character commit and no open field (46d8ea08bb89d0058c2b009b3fb686c787f49dfe).
+AC11: MET. The design has the complete origin row of PCBSim and the verdicts and sources of A21 to A25; A24 holds since the owner's AC5 confirmation of 2026-12-18, recorded by the commit that writes this record.
+AC12: MET. The audit record and DR-0004 as committed in 46d8ea08bb89d0058c2b009b3fb686c787f49dfe were shown to the owner before any import; his GO of 2026-12-18 is recorded word for word below and in section 12, with its condition. It does not start T-111.
+AC13: MET. The 10 verbatim files (8 licence and NOTICE files and 2 archives) match their authoritative source bytes; the 2 authored files match the bytes that the owner approved; the SHA-256 of all 12 is in section 10; nothing is inside reference/pcbsim/; each component has its own folder and its own licence.
+Status: IN_PROGRESS. AC1 to AC13 are met and recorded, with the owner's AC5 confirmation, his final AC9 ruling and his AC12 approval of 2026-12-18. repository-validation is green on c2d4aeb4a97047cadf3113923cafe46873f4c285 (run 50288659656). It is not yet green on the commit that writes this record, which holds the task's complete work; T-100 is not VERIFIED until it is. T-111 starts only on the owner's separate, explicit authorization.
+```
+
+### Owner decisions for this record (word for word)
+
+The private-address confirmation (AC5), 2026-12-18: No match. The owner
+reported only whether a match existed.
+
+The final licence ruling (AC9), 2026-12-18:
+
+```text
+**AC9 ruling (2026-12-18):**
+
+I approve keeping and publishing the exact, unchanged PCBSim source snapshot at commit `a297f9282ab2bb21078d57fa4ffb954c3ac32449` as a separate, read-only archival/reference component within the PCB-STUDIO repository, with its original licence files, notices and supplementary corresponding-source materials.
+
+This is a limited approval for that archival/reference purpose, subject to the five explicitly recorded limitations below. It does not declare every licensing or provenance question conclusively resolved.
+
+**Separation of PCBStudio and PCBSim:**
+
+PCBSim and PCBStudio are separate and independent projects.
+
+PCBSim's AGPL-3.0-or-later licence applies to the PCBSim covered work and applicable derivative works. The respective third-party licences apply to their corresponding components and applicable derivative works.
+
+Including the unchanged PCBSim snapshot as a separate and independent work in the same Git repository does not, by itself, cause PCBSim's AGPL licence to apply to PCBStudio's independently developed files, provided the works remain separate and are not combined to form a larger program.
+
+PCBStudio does not inherit PCBSim's licence or the licences of its bundled components merely because their separate reference copies are present in the repository. PCBStudio's own licence remains undecided under DR-0001.
+
+**The following limitations remain unresolved:**
+
+1. Whether the corresponding source in `reference/corresponding-source/` satisfies LGPL-2.1 Sections 4 and 6 and the prominent-notice condition of the Open CASCADE Exception.
+2. Whether Apache-2.0 Section 4(d) applies to the Chevrotain copy. Its NOTICE is retained as a precaution.
+3. The licence applicable to the PCBSim author's modifications to the two MIT-licensed QEMU files.
+4. The licence treatment of `.claude/settings.json`.
+5. The upstream provenance of three.js, the OrcaSlicer-derived files and the example board was not independently compared. Their origins are recorded as PCBSim's own records state them.
+
+These limitations are not waived. All applicable licence conditions and notices must be preserved. The corresponding-source materials and prominent Open CASCADE notice must accompany the reference material as required.
+
+This ruling does not authorize incorporating, modifying, linking or reusing PCBSim code in PCBStudio. Any future reuse requires its own licence and provenance review under workflow section 8.1.
+
+This ruling is not legal advice and does not select a licence for PCBStudio.
+```
+
+The decision on the audit record and DR-0004 (AC12), 2026-12-18:
+
+```text
+**AC12 decision (2026-12-18): GO.**
+
+I have reviewed and approve the committed `docs/licences/PCBSIM-AUDIT.md` and `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md` at N5 commit `46d8ea08bb89d0058c2b009b3fb686c787f49dfe`.
+
+The records accurately reflect the approved PCBSim audit, supplementary licence evidence, my AC5 result and my limited AC9 ruling.
+
+I give a **GO for the PCBSim reference import to proceed to its separately authorized execution stage**, subject to the existing approved plan and all acceptance conditions.
+
+One condition must be preserved from my AC9 ruling:
+
+The prominent Open CASCADE attribution notice required by T-112 AC4 must be present no later than the introduction of the corresponding PCBSim binary through T-111. The binary must not become publicly available without that notice and its corresponding-source materials.
+
+Please account for this timing in the existing Step 11 execution sequence. If the approved dependencies prevent satisfying it, stop and present the specific conflict for my decision.
+
+This AC12 decision:
+- Approves the two reviewed records.
+- Does not mean that unresolved licence questions are resolved.
+- Does not authorize Push 1, Push 2 or any GitHub operation.
+- Does not itself authorize execution of T-111. T-111 requires my separate explicit start authorization.
+
+Preserve the existing Stage 0 sequence and workflow. Record this decision through the authorized N6 process, after presenting its exact bytes for review.
 ```
