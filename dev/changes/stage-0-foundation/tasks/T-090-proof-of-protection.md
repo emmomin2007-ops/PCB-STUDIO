@@ -1,7 +1,7 @@
 # T-090: proof of protection
 
 ```
-id: T-090   slice: none (no merge)   status: VERIFIED   depends_on: [T-072]
+id: T-090   slice: none (no merge)   status: ACCEPTED   depends_on: [T-072]
 arch_refs: [section 1 row 2]
 allowed_paths: [on the proof branch: tests/README.md, dev/changes/stage-0-foundation/diagnosis/T-090-C1-A1.md;
                 through pull request 3: dev/changes/stage-0-foundation/tasks/T-090-proof-of-protection.md,
@@ -159,7 +159,7 @@ Failure details readable without a login (what could be read): the failing rule 
 Repair commit: 6b0217e2b9874c5153821171812dfae08b74e86e (A1; Kind: repair, Chain: C1, Attempt: 1, Failed-Run: 50016524700, Diagnosis: dev/changes/stage-0-foundation/diagnosis/T-090-C1-A1.md; parent the proof commit; it restores tests/README.md with its bytes on main, blob ca57c91b260346bee374468a302be781ab2f0da1, and adds the diagnosis file, nothing else; pushed on 2026-12-17 at 10:00:57 to 10:01:15 UTC, no force)        Run (link, result): https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50026730248 (event pull_request, 10:01:20 UTC, event commit 7806418894ec41f2c73793f7eee7cf797178c63e; job 154213753638), success: 4 of 4 rules passed, 0 failed, 0 not evaluated; the check run on A1 from app 15368 with 0 annotations
 Chain C1 closed (date): 2026-12-17, green, by run 50026730248 on the repair commit A1; A1 changes no file of the governance set, so the run counts as evidence; one repair attempt was used, the only one authorized
 Proof pull request closed unmerged (date); branch kept: closed by the owner on 2026-12-17 at 10:13:16 UTC (GitHub's event "closed", id 39701079452), unmerged, without a comment or a label; the branch proof/stage-0-foundation-T-090 is kept at 6b0217e2b9874c5153821171812dfae08b74e86e; main unchanged; no further run
-Accepted (owner, date):
+Accepted (owner, date): 2026-12-17, by the owner in the step 9 chat, under Reading A and his AC5 exception of 2026-12-17; AC5 remains NOT MET — not performed by owner's decision (2026-12-17); recorded on 2026-12-18 in the plan's pull request 3 (expected GitHub #4) as the formal recording of an acceptance already given, not a new decision
 ```
 
 ### Record of AC1 to AC11
@@ -233,3 +233,38 @@ Do not add the T-090 task record to the current GitHub proof PR #3. Preserve tha
 ```
 
 The owner's final acceptance of 2026-12-17 is recorded with the status ACCEPTED.
+
+The final acceptance (2026-12-17):
+
+```text
+**FINAL OWNER DECISION — T-090 ACCEPTANCE**
+
+I approve **T-090 for final acceptance under the previously approved Reading A interpretation and owner exception dated 2026-12-17.**
+
+The following conditions must remain explicit in the formal record:
+
+1. AC5 remains **NOT MET — not performed by owner's decision (2026-12-17)**. No actual runtime rejection of a direct push to `main` was demonstrated.
+2. The authenticated protection reads establish the configured protection requirement only.
+3. T-090's VERIFIED meaning follows Reading A: the acceptance-criterion results and evidence are recorded, and chain C1 is closed green. It does not mean every acceptance criterion was met.
+4. T-090 may be recorded VERIFIED after AC11 and the required formal record are completed. Then record it ACCEPTED with this owner acceptance date: 2026-12-17.
+5. My previously approved exception allows the accepted T-090 dependency to satisfy the acceptance preconditions of T-100, S-03 and T-120.
+6. O6 is not waived. T-120 must explicitly report direct-push rejection as not demonstrated, separately from the verified protection configuration.
+
+Preserve all original acceptance criteria, workflow definitions, task order and the no-direct-push-to-main rule.
+
+This is my final acceptance decision. Do not modify unrelated files or repository state.
+```
+
+The acceptance date, item 1 of the owner's message that authorized the step 9 notes update (2026-12-17):
+
+```text
+**1. Acceptance-date interpretation confirmed.**
+
+Your Reading A interpretation is correct.
+
+T-090 was accepted by me in this chat on **2026-12-17**, according to its written definition: the owner accepts the proof in chat, and the date is recorded in the task record.
+
+The later entry of the VERIFIED and ACCEPTED status lines in the plan's internal Pull Request 3 (S-03 import, expected GitHub PR #4) is the formal recording of an acceptance already given. It is not a prerequisite that must happen before acceptance.
+
+Therefore, T-100's precondition requiring T-090 to be accepted is satisfied as of 2026-12-17. This does not authorize T-100 execution yet.
+```
