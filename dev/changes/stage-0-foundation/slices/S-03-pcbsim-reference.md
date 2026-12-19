@@ -34,6 +34,20 @@ record of step 9: `CH/tasks/T-090-proof-of-protection.md` (changed) and
 `CH/diagnosis/T-090-C1-A1.md` (new). The design states the expected number of
 changed paths against `main`; any other path stops the work.
 
+**DR-0004 ahead of pull request 3** (owner's decision of 2026-12-19):
+DR-0004 is in the governance set (workflow section 12). A check run counts as
+evidence only if the governance set of the checked commit is identical to the
+one on `main` (section 10.2, rule 5), so no run on this branch can make T-100
+VERIFIED while DR-0004 is missing from `main`. DR-0004 therefore travels alone
+(section 12, rule 2) in a governance pull request from
+`governance/stage-0-foundation-DR-0004`, cut from `main`; it is expected as
+GitHub #4, and pull request 3 is then expected as GitHub #5. Records written
+before 2026-12-19 that name pull request 3 "expected GitHub #4" keep their
+wording. After its review pass, the owner's label and his merge, and with
+`repository-validation-main` green on that merge, this branch takes `main` in
+(section 12, rule 7). The run of `repository-validation` on that commit is the
+run that can make T-100 VERIFIED.
+
 **Verification.**
 
 1. `repository-validation` is green on the final commit, with the

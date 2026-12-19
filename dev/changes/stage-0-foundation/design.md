@@ -387,6 +387,17 @@ Changed (status and evidence lines only):
 - `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 
+### Governance pull request of DR-0004 (step 10, slice S-03)
+
+Owner's decision of 2026-12-19 (CP-27). From the branch
+`governance/stage-0-foundation-DR-0004`, cut from `main`; expected GitHub #4.
+
+New:
+
+- `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md`
+
+Expected changed paths against `main`: 1. Any other path stops the work.
+
 ### Pull request 3 (step 11, slice S-03)
 
 New:
@@ -409,7 +420,6 @@ New:
 - `docs/licences/third-party/jquery-3.6.0/LICENSE.txt`
 - `reference/corresponding-source/occt-import-js-0.0.23.tgz`
 - `reference/corresponding-source/OCCT-V7_6_1.tar.gz`
-- `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md`
 - `dev/changes/stage-0-foundation/diagnosis/T-090-C1-A1.md`
 - `dev/changes/stage-0-foundation/reviews/S-03.md`
 
@@ -418,9 +428,11 @@ Changed:
 - `.github/workflows/pr-checks.yml` (reference-integrity step)
 - `.github/workflows/main-checks.yml` (the same step)
 - `THIRD_PARTY_NOTICES.md` (PCBSim's entry; one entry per bundled component)
-- `dev/changes/stage-0-foundation/proposal.md` (the plan change of 2026-12-18)
-- `dev/changes/stage-0-foundation/design.md` (the plan change of 2026-12-18;
-  then the origin row of PCBSim, A20 to A25, A27, A10 and the verdict of A30)
+- `dev/changes/stage-0-foundation/proposal.md` (the plan changes of 2026-12-18
+  and 2026-12-19)
+- `dev/changes/stage-0-foundation/design.md` (the plan changes of 2026-12-18
+  and 2026-12-19; then the origin row of PCBSim, A20 to A25, A27, A10 and the
+  verdict of A30)
 - `dev/changes/stage-0-foundation/slices/S-02-repository-validation.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 - `dev/changes/stage-0-foundation/tasks/T-090-proof-of-protection.md`
@@ -436,9 +448,11 @@ VERIFIED and unchanged (owner's decision of 2026-12-18):
 
 Expected changed paths against `main`, compared with
 `git diff --name-status main...<head>` and with the pull request's file list
-read through the API: 294, that is the 264 files of `reference/pcbsim/`, 18
-other new files and 12 changed files; 295 if T-071 is accepted separately.
-Any other path stops the work.
+read through the API: 293, that is the 264 files of `reference/pcbsim/`, 17
+other new files and 12 changed files; 294 if T-071 is accepted separately.
+DR-0004 is not among them: it reaches `main` first, alone (owner's decision of
+2026-12-19). Pull request 3 is expected as GitHub #5. Any other path stops the
+work.
 
 Commits: the 196 source commits, unchanged; one integration commit of ours; our
 own commits.
@@ -654,6 +668,34 @@ Findings of this pass:
 | CP-24 | O10 says that the repository holds no application code, build file, test framework or dependency. `reference/pcbsim/` holds PCBSim's code, and the two archives hold third-party code in packed form | O10; locked step 11; the owner's decisions of 2026-12-18 | O10 is not changed. It is read as PCBStudio's own application: the copy and the archives are third-party material, kept unchanged and never built, run or used as a dependency |
 | CP-25 | `docs/licences/third-party/` and `reference/corresponding-source/` are not named in workflow section 4, and five of the new files have names that begin with `LICENSE` or `COPYING` | Workflow section 4; rule (d) of the Windows job | As CP-11: no path that section 4 names is changed. Rule (d) reads only the repository root, so these files below the root do not trip it |
 | CP-26 | The commit that brings an archive in carries `Origin:`, and workflow 8.1 asks for a matching row "in the design and in the module's `SPEC.md`". No module receives the archives, so no `SPEC.md` exists; DR-0004 covers this case only for the PCBSim import | Workflow 8.1, step 6 and "Mechanical"; DR-0004 | As for the reference copy (DR-0004: "The reference copy is not a module."), the two origin rows in this design and `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` are the origin record. The workflow and DR-0004 are not edited |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.
+
+### Plan change of 2026-12-19
+
+The owner's decision of 2026-12-19, after the finding that runs on the branch
+of S-03 cannot make T-100 VERIFIED while DR-0004 is missing from `main`. It
+changes the proposal, this design, the slice file of S-03 and the plan text of
+T-100. No task is added, and no step of the locked sequence is added or moved:
+the governance pull request belongs to step 10.
+
+| Check | Result |
+|---|---|
+| Changed paths of the governance pull request against `main` | 1: DR-0004 |
+| Changed paths of the branch of S-03 against `main` after it takes `main` in | 23 |
+| Changed paths of pull request 3 against `main` | 293 expected; 294 if T-071 is accepted separately |
+| Merged pull requests of Stage 0 | Four: GitHub #1 (pull request 1) and GitHub #2 (pull request 2), merged; GitHub #4 (the governance pull request of DR-0004) and GitHub #5 (pull request 3), both expected. GitHub #3, the proof pull request of step 9, was closed unmerged |
+| Earlier records | Records written before 2026-12-19 that name pull request 3 "expected GitHub #4" keep their wording |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-27 | DR-0004 is in the governance set and is not on `main`. No run on the branch of S-03 counts as evidence, so T-100 cannot become VERIFIED; runs 50288659656 and 50294227409 do not count | Workflow section 10.2, rule 5; section 5; section 12, rules 2, 4 and 7 | DR-0004 travels alone in a governance pull request before pull request 3. After its merge and a green `repository-validation-main`, the branch of S-03 takes `main` in, and the run on that commit counts. The workflow is not edited |
+| CP-28 | Workflow section 20 lets Stage 0 pull requests carry governance files together with the other Stage 0 files; this pull request holds one governance file only | Workflow section 20; section 12, rules 2 and 4 | Read narrowly: section 20 permits pull requests that mix governance and other files; it does not prohibit a dedicated governance-only pull request that meets section 12, rule 2. This one holds only DR-0004, a decision record of the type governance change, and needs the owner's label after the latest commit and his merge, as section 20 requires. The workflow is not edited |
+| CP-29 | The proposal excluded "A fourth merged pull request inside Stage 0" | Proposal, "Out of scope"; T-120, "Rejected approaches" | Narrowed by the owner on 2026-12-19: excluded is any merged pull request other than pull requests 1, 2 and 3 and this governance pull request. It belongs to step 10, so the locked sequence gains no step, and Stage 0 has four merged pull requests |
+| CP-30 | The locked sequence asks for a review pass in a fresh read-only chat before every merge. Workflow section 11 writes one review per slice to `reviews/S-NN.md` in its own commit, and this pull request may hold only governance paths | The locked sequence; workflow section 11; section 12, rule 2; section 20 | The review pass runs in a fresh read-only chat before the merge. Its verdict is posted on the pull request as the owner's comment and recorded in T-100. Section 20: "Until automated enforcement exists, attempts and evidence are recorded in the task file or the pull request." No path is added to the pull request |
 
 The owner approved the exact text of this change before it was committed.
 Approval of the change is not permission to carry it out.

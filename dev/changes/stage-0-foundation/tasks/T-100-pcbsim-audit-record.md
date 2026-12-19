@@ -143,6 +143,11 @@ is never VERIFIED while AC9 is open. If an item stays in doubt and the owner
 does not clear it, the work stops: nothing is described as compliant, T-100
 does not become VERIFIED and T-111 does not start.
 
+The run must count as evidence (workflow section 10.2, rule 5). Because
+DR-0004 is in the governance set, it counts only on a commit of this branch
+that has taken `main` in after DR-0004 reached `main` alone (slice S-03,
+owner's decision of 2026-12-19).
+
 ## Behaviour tests
 
 None. Workflow section 9.2 applies to tasks of implementation slices. Stage 0 has no implementation slice (owner's decision of 2026-12-12). No RED and no GREEN is claimed.

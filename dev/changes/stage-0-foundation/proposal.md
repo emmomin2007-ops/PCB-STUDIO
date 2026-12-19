@@ -61,7 +61,9 @@ At the end of Stage 0 the public repository `emmomin2007-ops/PCB-STUDIO` shows:
 - Any edit of workflow revision 4, the architecture, DR-0001 or DR-0002.
 - Linux and macOS machines.
 - Any product feature.
-- A fourth merged pull request inside Stage 0.
+- A merged pull request inside Stage 0 other than pull requests 1, 2 and 3
+  and the governance pull request of DR-0004. Until the owner's decision of
+  2026-12-19 this read: "A fourth merged pull request inside Stage 0."
 - The archival of this change. It is the separate later change
   `stage-0-archive` (see the design).
 - The session-efficiency redesign. It is a separate closing activity.
@@ -97,6 +99,9 @@ None. Stage 0 has no product content.
   root commit, changes of browser settings or any later task. Each still
   needs its own explicit start.
 - Plan change of 2026-12-18: see "Owner decisions of 2026-12-18 that change
+  this plan" below. The owner approved its exact text before it was
+  committed.
+- Plan change of 2026-12-19: see "Owner decision of 2026-12-19 that changes
   this plan" below. The owner approved its exact text before it was
   committed.
 
@@ -167,7 +172,7 @@ slice).
 | 7 | Slice S-02: tasks T-071, T-072 | Assistant prepares; review chat; owner opens, labels, merges when green |
 | 8 | Owner action OA-08 | Owner |
 | 9 | Task T-090, no slice | Assistant and owner |
-| 10 | Task T-100, first task of slice S-03, with the supplementary licence documents and the corresponding source | Assistant; shown to the owner before any import |
+| 10 | Task T-100, first task of slice S-03, with the supplementary licence documents and the corresponding source; DR-0004 reaches `main` alone in a governance pull request | Assistant; shown to the owner before any import; for the governance pull request: review chat; owner opens, labels, merges |
 | 11 | Slice S-03: tasks T-111, T-112, with the record of T-100 | Assistant prepares; review chat; owner opens, labels, merges |
 | 12 | Task T-120, no slice | Assistant writes; owner accepts |
 
@@ -220,11 +225,14 @@ its date, and what GitHub shows publicly about `main`.
 require the branch to be up to date before merging. "Require linear history"
 stays off. Recorded in T-090.
 
-**At every pull request (steps 6, 7, 11).** Open it with the title and text the
+**At every pull request (steps 6, 7, 10, 11).** Open it with the title and text the
 chat provides. For pull requests 2 and 3, wait for the green run. After the
 review verdict is committed, apply `owner-approved` after the latest commit.
 For pull requests 2 and 3 the label change starts one more run; wait until it
-is green. Then merge with "Create a merge commit".
+is green. Then merge with "Create a merge commit". The governance pull request
+of DR-0004 (step 10) is handled like pull request 2, except that its review
+verdict is posted on it as a comment by the owner and recorded in T-100,
+because the pull request holds only DR-0004.
 
 ## Owner decisions of 2026-12-12 that this plan applies
 
@@ -295,6 +303,44 @@ sequence is unchanged, and no task is added.
 7. Pull request 3 is expected to change 294 paths against `main`, or 295 if
    the owner accepts T-071 separately (design, "Exact file lists"). Any
    other path stops the work.
+
+## Owner decision of 2026-12-19 that changes this plan
+
+Decided by the owner on 2026-12-19 in the step 10 chat, after the finding that
+no run on the branch of S-03 can make T-100 VERIFIED while DR-0004 is missing
+from `main` (workflow section 10.2, rule 5; design, CP-27). It changes this
+proposal, the design, the slice file of S-03 and the plan text of T-100. No
+task is added; the locked sequence is unchanged.
+
+1. DR-0004 travels alone (workflow section 12, rules 2 and 4) in a governance
+   pull request from `governance/stage-0-foundation-DR-0004`, cut from `main`,
+   before pull request 3. It holds only DR-0004 and belongs to step 10. Before
+   its merge: the review pass in a fresh read-only chat, its verdict posted on
+   the pull request as the owner's comment and recorded in T-100 (design,
+   CP-30); then the owner's label after the latest commit and his merge with
+   "Create a merge commit". The owner's ruling 4 of 2026-12-14 (I-1 with
+   Message A) is extended to the GitHub-generated merge commit of this pull
+   request only; all six of its conditions apply unchanged.
+2. After that merge, with `repository-validation-main` green on it, the branch
+   of S-03 takes `main` in with a merge commit (workflow section 12, rule 7).
+   The run of `repository-validation` on that commit is the run that can make
+   T-100 VERIFIED.
+3. Stage 0 then has four merged pull requests: GitHub #1 (pull request 1) and
+   GitHub #2 (pull request 2), merged; GitHub #4 (this governance pull
+   request) and GitHub #5 (pull request 3), both expected. GitHub #3, the
+   proof pull request of step 9, was closed unmerged. Records written before
+   2026-12-19 that name pull request 3 "expected GitHub #4" keep their
+   wording.
+4. Pull request 3 is then expected to change 293 paths against `main`, or 294
+   if the owner accepts T-071 separately (design, "Exact file lists"). This
+   replaces the numbers of decision 7 of 2026-12-18.
+5. The exclusion "A fourth merged pull request inside Stage 0" is narrowed:
+   excluded is any merged pull request other than pull requests 1, 2 and 3
+   and this governance pull request ("Out of scope"; design, CP-29).
+6. Workflow section 20 is read narrowly: it permits Stage 0 pull requests that
+   carry governance files together with the other Stage 0 files; it does not
+   prohibit a dedicated governance-only pull request that meets section 12,
+   rule 2 (design, CP-28). The workflow is not edited.
 
 ## Units without a merge or without a check
 
