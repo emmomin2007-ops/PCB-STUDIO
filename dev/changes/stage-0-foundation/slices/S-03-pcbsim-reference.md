@@ -1,7 +1,7 @@
 # Slice S-03: PCBSim reference
 
 ```
-id: S-03   change: stage-0-foundation   status: IN_PROGRESS   branch: slice/stage-0-foundation-S-03
+id: S-03   change: stage-0-foundation   status: IN_REVIEW   branch: slice/stage-0-foundation-S-03
 type: normal
 ```
 
@@ -130,8 +130,8 @@ Nothing of PCBSim is run, built or tested. The pull request shows the 196
 source commits; they are not ours and are not changed.
 
 ```
-Implemented (commit):
-Checks passed (run link):
+Implemented (commit): T-100: the commits named in its record, the last of them 666a78caba69c22c27877f29c6289851b3c48e60; T-112: 5684b96f5bfe03c756424ab5df1bfddc525f0b3e (the licence inventory and the notices); T-111: 1178b64ca0e665dbf09c4bfd491201cda399323a (the integration commit) and 15b2727306c67d0a89c2652343d4a3f689214c86 (the reference-integrity step); the plan changes c00dee9a469e72df42ee771e2c095c2e7212585d, 59290e31abe08d509519acd88f785bc8f7da3100 and 2962583cd98fd330f877501a728bfc1ed5fb6351; all commits of step 11 were made on 2026-12-20; the commit that writes this line changes status and evidence lines only
+Checks passed (run link): IN_REVIEW by the owner's ruling of 2026-12-20 (D1), for T-111 and this slice only, word for word in T-111, because T-100, T-112 and T-111 are VERIFIED. Runs of repository-validation on this branch on 2026-12-20, each read and verified green in its job log. Four runs that count (workflow section 10.2, rule 5), 4 of 4 rules passed: https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50592500349 on 2962583cd98fd330f877501a728bfc1ed5fb6351 (the plan change for step 11), https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50594351872 on 5684b96f5bfe03c756424ab5df1bfddc525f0b3e (the work of T-112), https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50594602877 on 5d643abdb6a5704fbf92c838cfb8a622dd433088 (T-112 VERIFIED) and https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50595002322 on 1178b64ca0e665dbf09c4bfd491201cda399323a (the integration commit of T-111). One run under unverified definitions, evidence for the owner and not a run that counts, 5 of 5 rules passed with rule (e): https://github.com/emmomin2007-ops/PCB-STUDIO/actions/runs/50595156758 on 15b2727306c67d0a89c2652343d4a3f689214c86 (the reference-integrity step). All are runs of the event push. DUE, not MET: the condition "tier 1 green on the final commit" (workflow section 5), until the runs on the final commit of pull request 3 are read and verified green: the run on the commit that writes this line, the run that the opening of pull request 3 starts, the runs of the review-record commit and the label-triggered run. Each is a run under unverified definitions. The review is complete only when the run of the opening and the runs of the review-record commit are read and verified green. The first run that counts for the changed definitions is the run of repository-validation-main on the merge commit of pull request 3. By hand, on 2026-12-20 (Verification, points 2 and 3): the checks of the copy are recorded in T-111; the changed files against main at 15b2727306c67d0a89c2652343d4a3f689214c86 are 292 paths, the 264 of reference/pcbsim/ and 28 others, equal to the design's list without CH/reviews/S-03.md, which the review-record commit adds as path 293
 Label applied (time, after commit):
 Accepted (merge commit, tier 2 run): written by the later change stage-0-archive
 ```
