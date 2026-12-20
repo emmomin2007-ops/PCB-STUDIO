@@ -1,7 +1,7 @@
 # T-112: licence inventory and notices
 
 ```
-id: T-112   slice: S-03   status: DRAFT   depends_on: [T-100]
+id: T-112   slice: S-03   status: IN_PROGRESS   depends_on: [T-100]
 arch_refs: [section 13 R7, section 15 Stage 0 row, section 15 licence and distribution gate]
 allowed_paths: [docs/licences/LICENCE-INVENTORY.md, THIRD_PARTY_NOTICES.md,
                 records: dev/changes/stage-0-foundation/tasks/T-112-licence-inventory-and-notices.md, dev/changes/stage-0-foundation/slices/S-03-pcbsim-reference.md]
