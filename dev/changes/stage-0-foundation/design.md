@@ -23,7 +23,9 @@ are repository paths. `CH/` stands for `dev/changes/stage-0-foundation/`.
 - Before every merge the review pass runs in a fresh read-only chat (workflow
   section 11). Its only write is `CH/reviews/S-NN.md`, in its own commit. Then
   the owner applies `owner-approved` after the latest commit and merges with a
-  merge commit.
+  merge commit. For S-03 the review chat writes nothing to the repository: it
+  returns its verdict, and the execution session records it in
+  `CH/reviews/S-03.md`, in its own commit (owner's decision of 2026-12-20).
 - The evidence that a slice was accepted can only be written after its merge.
   The next pull request writes it. For S-03 the later change `stage-0-archive`
   writes it.
@@ -41,16 +43,19 @@ None. Stage 0 creates no application module. It creates repository paths:
 | `THIRD_PARTY_NOTICES.md` | Notices and attribution evidence | no |
 | `docs/architecture/ARCHITECTURE.md` | The frozen architecture, unchanged | yes |
 | `docs/architecture/decisions/` | DR-0001 to DR-0004 | yes |
-| `docs/licences/` | PCBSim audit record, SHA-256 list, licence inventory | no |
+| `docs/licences/` | PCBSim audit record, SHA-256 list, licence inventory, record of the corresponding source; in `third-party/`, the supplementary licence documents, one folder per bundled component | no |
 | `dev/WORKFLOW.md` | Workflow revision 4, unchanged | yes |
 | `dev/changes/stage-0-foundation/` | This plan and its records | no |
 | `.github/workflows/` | `pr-checks.yml`, `main-checks.yml` | yes |
 | `src/pcbstudio/`, `tests/` | One placeholder note each | no |
 | `reference/pcbsim/` | PCBSim, unchanged, read-only reference | no |
+| `reference/corresponding-source/` | The corresponding source of the WebAssembly binary that PCBSim bundles: two archives, unchanged | no |
 
-`docs/licences/` and `reference/pcbsim/` are not named in workflow section 4.
-The locked sequence requires what they hold; this plan gives them a path. No
-path that section 4 names is changed.
+`docs/licences/`, `reference/pcbsim/` and `reference/corresponding-source/` are
+not named in workflow section 4. The locked sequence requires what the first
+two hold; the owner's decisions of 2026-12-18 add `docs/licences/third-party/`
+and `reference/corresponding-source/`. This plan gives them a path. No path
+that section 4 names is changed.
 
 "this specification in operational form" (workflow section 4, `dev/WORKFLOW.md`)
 is read as the specification itself, unchanged. No second version is written.
@@ -64,11 +69,13 @@ is read as the specification itself, unchanged. No second version is written.
 | OA-03 (noreply address) | T-040 |
 | OA-05 (settings, first protection step, label) | The slice file of S-01 |
 | OA-08 (required check, branch up to date) | T-090 |
-| Review verdict of a slice | `CH/reviews/S-NN.md`, written by the review chat |
+| Review verdict of a slice | `CH/reviews/S-NN.md`, written by the review chat; for S-03, recorded by the execution session from the verdict that the review chat returns (owner's decision of 2026-12-20) |
 | Diagnosis of a failed run | `CH/diagnosis/T-NNN-C<k>-A<n>.md` (workflow 10.1) |
 | Repair attempts | The attempt log of the task file |
 | Proof of protection | The unmerged proof pull request, and T-090 |
 | PCBSim origin | `docs/licences/PCBSIM-AUDIT.md`, `docs/licences/PCBSIM-SHA256.txt`, DR-0004, the origin row below |
+| Supplementary licence documents of the bundled components | `docs/licences/third-party/`, one folder per component; the SHA-256 of each file in the audit record |
+| Corresponding source of the bundled WebAssembly binary | `reference/corresponding-source/`; its record, `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md`; the origin rows below |
 | Stage 0 report | T-120 |
 | State between chats | `SESSION_NOTES.md` on the owner's PC |
 
@@ -78,7 +85,9 @@ file and of its slice file; these paths stand in its `allowed_paths` under
 first task of the next pull request writes it, in a commit of `Kind: status`:
 T-071 writes it for S-01, T-100 writes it for S-02, and the later change
 `stage-0-archive` writes it for S-03. The review file of a slice is written by
-the review chat and by no task.
+the review chat and by no task; for S-03 the execution session records it, in
+a commit of no task, from the verdict that the review chat returns (owner's
+decision of 2026-12-20).
 
 After pull request 1 is merged, the repository copy of every plan file is the
 authority. The local folder on the owner's PC is then a copy as of pull request
@@ -97,6 +106,7 @@ the local file of T-120 (owner's decision 6).
 | The run after repair attempt A1 is red | Stop and report; no second attempt without the owner's approval |
 | GitHub accepts the direct push of T-090 | Stop and report; nothing is forced back |
 | The audit finds a source mismatch, the owner's private address, a missing licence file, an unsuitable licence or content GitHub refuses | Stop and ask before any import |
+| A supplementary licence document or source archive differs from its authoritative source, or an archive is larger than 100 MiB | Stop and ask before its commit; nothing is put in its place (T-100, AC13; assumption A30) |
 | An accepted document no longer has its fingerprint | Stop and ask |
 | The fetched commit is not the commit of the event (the branch moved during the run) | The job fails with that message. Rule: no push to a branch while its run is in progress |
 | The review verdict is "needs revision" or "blocked" | No label and no merge; the findings are handled under workflow section 11 |
@@ -156,7 +166,7 @@ Sources marked [G1] to [K5] are listed under "Sources read on 2026-12-12".
 | A7 | A required status check also passes when it is skipped | behaviour | holds | [G1]: "Required status checks must have a successful, skipped, or neutral status" | T-072 |
 | A8 | Job names should be unique across workflows when a status check is required | behaviour | holds | [G1]: "make sure that job names are unique across all workflows." | T-072 |
 | A9 | A pull request needs no approving review unless "Require approvals" is selected | behaviour | holds | [G2]: "Optionally, to require approvals before a pull request can be merged, select Require approvals." | OA-05 |
-| A10 | Only the enabled merge methods are offered | behaviour | holds | [G3]: "You can enforce one type of merge method, such as commit squashing or rebasing, by only enabling the desired method for your repository." Observed by the owner at T-090 | OA-05, T-090 |
+| A10 | Only the enabled merge methods are offered | behaviour | holds | [G3]: "You can enforce one type of merge method, such as commit squashing or rebasing, by only enabling the desired method for your repository." Observed by the owner at T-090 on 2026-12-17: while merge, squash and rebase were all allowed, all three were offered; after he turned squash and rebase off (09:25 to 09:27 UTC), only "Create a merge commit" was offered | OA-05, T-090 |
 | A11 | A workflow run uses the workflow files of the commit of its event, so a workflow file added by a pull request runs on that pull request | behaviour | holds | [G4]: "Each workflow run will use the version of the workflow that is present in the associated commit SHA or Git ref of the event." | T-072, T-090, T-111 |
 | A12 | For a pull request, `GITHUB_REF` is the merge branch `refs/pull/<number>/merge` and `GITHUB_SHA` is its merge commit | behaviour | holds | [G5]: "GITHUB_SHA is the SHA of the merge commit on the merge branch" | T-072 |
 | A13 | Workflows do not run for a pull request that has a merge conflict | behaviour | holds | [G5]: "Workflows will not run on pull_request activity if the pull request has a merge conflict." | T-072, T-090, T-111 |
@@ -166,27 +176,34 @@ Sources marked [G1] to [K5] are listed under "Sources read on 2026-12-12".
 | A17 | The id of a Git tree depends only on its entries, so the tree of `reference/pcbsim/` equals the source tree exactly when every name, mode and content is identical | behaviour | holds | [K5]: "A single tree object contains one or more entries, each of which is the SHA-1 hash of a blob or subtree with its associated mode, type, and filename." | T-111 |
 | A18 | Git's subtree-merge sequence joins an unrelated history with one merge commit and reads the other tree under a prefix | behaviour | holds | [K4], the command sequence; [K1]: "Keep the current index contents, and read the contents of the named tree-ish under the directory at <prefix>." | T-111 |
 | A19 | `git merge-base --is-ancestor` reports by its exit status whether one commit is an ancestor of another | behaviour | holds | [K3]: "Check if the first <commit> is an ancestor of the second <commit>, and exit with status 0 if true, or with status 1 if not." | T-111 |
-| A20 | The approved PCBSim source is the fork `https://github.com/emmomin2007-ops/pcb-tester`, branch `windows-port`, commit `a297f92`, tree `9bb700b53f94c33268f50d468aaa13fbb38029b1`, 196 commits | data | holds | Master research document, section 6, and the notes: read from the local working copy on 2026-12-11. Verified against the source by T-100 | T-100 |
-| A21 | The 40-character form of commit `a297f92` | data | unknown | Settled by T-100 from the source | T-111, T-112 |
-| A22 | PCBSim's licence at the source commit, and the licences of what it bundles | document | unknown | Settled by T-100. DR-0001 says the audit establishes it | T-111, T-112 |
-| A23 | The source tree contains PCBSim's own licence file and notices | data | unknown | Settled by T-100 | T-111 |
-| A24 | No author or committer address in the 196 commits is the owner's private address | data | unknown | Settled by T-100 together with the owner; mandatory | T-111 |
-| A25 | The source history has no submodule link, no large-file pointer and no file that GitHub refuses | data | unknown | Settled by T-100 | T-111 |
+| A20 | The approved PCBSim source is the fork `https://github.com/emmomin2007-ops/pcb-tester`, branch `windows-port`, commit `a297f92`, tree `9bb700b53f94c33268f50d468aaa13fbb38029b1`, 196 commits | data | holds | Master research document, section 6, and the notes: read from the local working copy on 2026-12-11. Verified against the source by T-100 on 2026-12-18 (`git ls-remote`, a bare clone, the tree and the history; `docs/licences/PCBSIM-AUDIT.md`) | T-100 |
+| A21 | The 40-character form of commit `a297f92` | data | holds | `a297f9282ab2bb21078d57fa4ffb954c3ac32449`, read from the source by T-100 on 2026-12-18 | T-111, T-112 |
+| A22 | PCBSim's licence at the source commit, and the licences of what it bundles | document | holds | Read at the source by T-100 on 2026-12-18 and recorded in `docs/licences/PCBSIM-AUDIT.md`: PCBSim is AGPL-3.0-or-later; the bundled components are listed there. Whether each licence permits the copy is the owner's AC9 ruling | T-111, T-112 |
+| A23 | The source tree contains PCBSim's own licence file and notices | data | holds | `LICENSE` at the root and the notices listed in `docs/licences/PCBSIM-AUDIT.md` (T-100, 2026-12-18) | T-111 |
+| A24 | No author or committer address in the 196 commits is the owner's private address | data | holds | The owner's confirmation of 2026-12-18: no match. Every distinct author and committer identity of the 196 commits, and the email addresses found in commit messages and files, were shown to him in the chat only on 2026-12-18; he compared them privately with his private address. No identity or address is written into any file (T-100, AC5) | T-111 |
+| A25 | The source history has no submodule link, no large-file pointer and no file that GitHub refuses | data | holds | T-100 on 2026-12-18: no submodule link and no large-file pointer in the 196 commits; the largest of the 959 blobs has 7,604,031 bytes | T-111 |
 | A26 | The owner's noreply address is `365931684+emmomin2007-ops@users.noreply.github.com` | data | unknown | Settled by the owner's statement at OA-03 | T-040 |
-| A27 | The failure details of a red run can be read without a login | behaviour | unknown | Workflow section 18, to-confirm item 8. Settled at T-090 | none: if they cannot be read, the owner reads the log in the browser |
+| A27 | The failure details of a red run can be read without a login | behaviour | holds | Workflow section 18, to-confirm item 8. Observed at T-090 on 2026-12-17: the failing rule and its message can be read without a login through the check run's annotations, in the public API and on the public run and job pages; the job log cannot (the API answered 403, and both pages say "Sign in to view logs") | none: if they cannot be read, the owner reads the log in the browser |
 | A28 | The branch filter `slice/**` matches every slice branch name, and pull requests have the activity types `opened`, `reopened`, `synchronize`, `labeled` and `unlabeled` | behaviour | holds | [G6]: "Matches zero or more of any character."; [G5] lists these activity types | T-072 |
 | A29 | When one commit has two results named `repository-validation`, one from the push and one from the pull request, the required check is satisfied when both are green | behaviour | unknown | Workflow section 18, to-confirm item 3. Observed at pull request 2, before the check is required, and at pull request 3 | none: a merge is made only when the merge box allows it; if the box stays blocked while every result is green, work stops and the owner is asked |
+| A30 | The source archive of Open CASCADE 7.6.1, tag `V7_6_1`, commit `d2abb6d844231cb8f29be6894440874a4700e4a5`, is one file of at most 100 MiB, so GitHub accepts it | data | holds | GitHub blocks files larger than 100 MiB (its documentation on large files, read by T-100 on 2026-12-18). Measured by T-100 on 2026-12-18 from the fetched file, before commit `7b4b06dad17a2167cff18763c5c162b1b98171cd`: 48,218,968 bytes (45.99 MiB) | T-100 |
+| A31 | The Windows job uses no checkout action. It fetches the ref of the event with `git fetch`, without a depth limit and without a filter, so the runner's repository is not shallow and holds every commit that is reachable from the commit of the event | behaviour | holds | `.github/workflows/pr-checks.yml` and `.github/workflows/main-checks.yml` at `93db3f2420d5db2fbd2f576b357cbbc113c640d6`, the `run:` block: `git init --quiet .`, `git remote add origin`, `git -c credential.helper= fetch --quiet --no-tags origin $eventRef`; the word `uses:` and the options `--depth` and `--filter` do not occur. Git's documentation of `git fetch`, read on 2026-12-20: it fetches refs "along with the objects necessary to complete their histories", and `--depth` is the option that limits this: "Limit fetching to the specified number of commits from the tip of each remote branch history." The reference-integrity step does not rely on this silently: it is NOT EVALUATED unless `git rev-parse --is-shallow-repository` prints `false`. On GitHub it is first observed by the run after the step is pushed | T-111 |
+| A32 | Git reports what the reference-integrity step asks for by its exit status or its output: whether the repository is shallow, whether an object exists and what its type is, and whether one commit is an ancestor of another | behaviour | holds | Git's documentation, read on 2026-12-20. `git rev-parse --is-shallow-repository` prints `true` for a shallow repository and `false` otherwise. `git cat-file -e` exits with zero status if the object exists, and `git cat-file -t` shows the type of the object. `git merge-base --is-ancestor`: "Errors are signaled by a non-zero status that is not 1." Tried read-only with Git 2.56.1 on the owner's PC on 2026-12-20: `cat-file -e` ended with 0 for an existing object and with 1 for a missing one; `cat-file -t` ended with 128 for a missing one; `merge-base --is-ancestor` ended with 0, 1 and 128 | T-111 |
 
 No assumption has the verdict `conflicts`. Every `unknown` is settled by a task
 that its dependents name in `depends_on` (A21 to A25: T-100), or by the owner's
 statement before the task can start (A26). Nothing relies on A27 and A29: both
-are observed on the repository, each with a stop rule.
+are observed on the repository, each with a stop rule. A30 is settled by T-100
+itself before the commit that relies on it. A31 and A32 were added on
+2026-12-20, with their sources, before T-111 relies on them.
 
 ## Reused code and origin
 
 | Piece | Source repository and commit | Paths and symbols | Licence and date checked | Form | SHA-256 of each file | Receiving module |
 |---|---|---|---|---|---|---|
-| PCBSim, complete | `https://github.com/emmomin2007-ops/pcb-tester`, branch `windows-port`, commit `a297f92` (40-character form by T-100) | The whole tree `9bb700b53f94c33268f50d468aaa13fbb38029b1` and the 196 commits that lead to it | Not yet read for this record. T-100 reads it at the source and writes it here with the date | Copied unchanged, as a read-only reference | Listed by T-100 in `docs/licences/PCBSIM-SHA256.txt` | None. `reference/pcbsim/` is not a module (DR-0004) |
+| PCBSim, complete | `https://github.com/emmomin2007-ops/pcb-tester`, branch `windows-port`, commit `a297f9282ab2bb21078d57fa4ffb954c3ac32449` | The whole tree `9bb700b53f94c33268f50d468aaa13fbb38029b1` and the 196 commits that lead to it | AGPL-3.0-or-later, read by T-100 at that commit on 2026-12-18: `LICENSE`, the text of the GNU AGPL version 3, and `pyproject.toml`. The licences of what it bundles are in `docs/licences/PCBSIM-AUDIT.md`. The owner's AC9 ruling of 2026-12-18, recorded word for word in `docs/licences/PCBSIM-AUDIT.md`, section 8, approves keeping and publishing the unchanged copy as a separate, read-only reference, with five limitations that stay unresolved | Copied unchanged, as a read-only reference | Listed by T-100 in `docs/licences/PCBSIM-SHA256.txt`: 264 files | None. `reference/pcbsim/` is not a module (DR-0004) |
+| occt-import-js 0.0.23, the npm package of the WebAssembly binary that PCBSim bundles, kept as its corresponding source | `https://registry.npmjs.org/occt-import-js/-/occt-import-js-0.0.23.tgz`; its `gitHead` is commit `c2148e54b456b571238d35cac037d304053d64b2` of `https://github.com/kovacsv/occt-import-js`, tag `0.0.23` | The whole package file, as `reference/corresponding-source/occt-import-js-0.0.23.tgz` | LGPL-2.1, the `license` field of the package metadata of version 0.0.23, read on 2026-12-18. The owner's AC9 ruling of 2026-12-18 (T-100; `docs/licences/PCBSIM-AUDIT.md`, section 8) leaves unresolved, as its limitation 1, whether the corresponding source in `reference/corresponding-source/` satisfies LGPL-2.1 sections 4 and 6 and the prominent-notice condition of the Open CASCADE Exception | Copied unchanged, as one archive; not unpacked, built or run | Recorded by T-100 in `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` in or before the commit that brings the file in; the file also matches npm's SHA-512 integrity value for the package | None. Not a module; nothing is built from it |
+| Open CASCADE Technology 7.6.1, the library inside that binary, kept as its corresponding source | `https://git.dev.opencascade.org/repos/occt.git`, commit `d2abb6d844231cb8f29be6894440874a4700e4a5`, the submodule commit of occt-import-js at `c2148e54b456b571238d35cac037d304053d64b2`; on the mirror `https://github.com/Open-Cascade-SAS/OCCT`, tag `V7_6_1` points to that commit | A source archive of that commit, as `reference/corresponding-source/OCCT-V7_6_1.tar.gz` | LGPL-2.1 with the Open CASCADE Exception 1.0: `LICENSE_LGPL_21.txt` and `OCCT_LGPL_EXCEPTION.txt` at that commit, read on 2026-12-18. The owner's AC9 ruling of 2026-12-18 (T-100; `docs/licences/PCBSIM-AUDIT.md`, section 8) leaves unresolved, as its limitation 1, whether the corresponding source in `reference/corresponding-source/` satisfies LGPL-2.1 sections 4 and 6 and the prominent-notice condition of the Open CASCADE Exception | Copied unchanged, as one archive; not unpacked, built or run | Recorded by T-100 in `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` in or before the commit that brings the file in | None. Not a module; nothing is built from it |
 
 Deliberate differences from the original, each with its test: none.
 
@@ -194,8 +211,11 @@ Findings: none. The import characterizes nothing; steps 2 to 6 of workflow
 section 8.1 begin when a piece is taken from the reference copy into a module
 (DR-0004).
 
-T-100 completes this row before any code is taken (workflow 8.1, step 1).
-T-111 depends on T-100.
+T-100 completes the row of PCBSim before any code is taken (workflow 8.1,
+step 1). The rows of the two archives are written by the plan change of
+2026-12-18, before either archive is committed; the commit that brings an
+archive in carries `Origin:` (workflow 8.1, step 6). T-111 depends on T-100
+and, by the owner's decision of 2026-12-18 (Option A), on T-112.
 
 ## Third-party text in the documents of pull request 1
 
@@ -375,6 +395,17 @@ Changed (status and evidence lines only):
 - `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 
+### Governance pull request of DR-0004 (step 10, slice S-03)
+
+Owner's decision of 2026-12-19 (CP-27). From the branch
+`governance/stage-0-foundation-DR-0004`, cut from `main`; expected GitHub #4.
+
+New:
+
+- `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md`
+
+Expected changed paths against `main`: 1. Any other path stops the work.
+
 ### Pull request 3 (step 11, slice S-03)
 
 New:
@@ -384,8 +415,19 @@ New:
   the number of files.
 - `docs/licences/PCBSIM-AUDIT.md`
 - `docs/licences/PCBSIM-SHA256.txt`
+- `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md`
 - `docs/licences/LICENCE-INVENTORY.md`
-- `docs/architecture/decisions/DR-0004-pcbsim-reference-import.md`
+- `docs/licences/third-party/open-cascade-7.6.1/OCCT_LGPL_EXCEPTION.txt`
+- `docs/licences/third-party/chevrotain-9.0.1/LICENSE.txt`
+- `docs/licences/third-party/chevrotain-9.0.1/NOTICE.txt`
+- `docs/licences/third-party/qemu-esp-develop-9.2.2-20261109/COPYING`
+- `docs/licences/third-party/qemu-esp-develop-9.2.2-20261109/accel-tcg-MIT-NOTICE.txt`
+- `docs/licences/third-party/graphify-0.9.124/LICENSE`
+- `docs/licences/third-party/graphify-0.9.124/NOTICE`
+- `docs/licences/third-party/graphify-0.9.124/LICENSE-MIT`
+- `docs/licences/third-party/jquery-3.6.0/LICENSE.txt`
+- `reference/corresponding-source/occt-import-js-0.0.23.tgz`
+- `reference/corresponding-source/OCCT-V7_6_1.tar.gz`
 - `dev/changes/stage-0-foundation/diagnosis/T-090-C1-A1.md`
 - `dev/changes/stage-0-foundation/reviews/S-03.md`
 
@@ -393,16 +435,32 @@ Changed:
 
 - `.github/workflows/pr-checks.yml` (reference-integrity step)
 - `.github/workflows/main-checks.yml` (the same step)
-- `THIRD_PARTY_NOTICES.md` (PCBSim's entry)
-- `dev/changes/stage-0-foundation/design.md` (origin row; verdicts of A21 to A25)
+- `THIRD_PARTY_NOTICES.md` (PCBSim's entry; one entry per bundled component)
+- `dev/changes/stage-0-foundation/proposal.md` (the plan changes of 2026-12-18
+  and 2026-12-19, and the plan change for step 11)
+- `dev/changes/stage-0-foundation/design.md` (the plan changes of 2026-12-18
+  and 2026-12-19; then the origin row of PCBSim, A20 to A25, A27, A10 and the
+  verdict of A30; then the plan change for step 11)
 - `dev/changes/stage-0-foundation/slices/S-02-repository-validation.md`
-- `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 - `dev/changes/stage-0-foundation/tasks/T-090-proof-of-protection.md`
 - `dev/changes/stage-0-foundation/slices/S-03-pcbsim-reference.md`
 - `dev/changes/stage-0-foundation/tasks/T-100-pcbsim-audit-record.md`
 - `dev/changes/stage-0-foundation/tasks/T-111-pcbsim-reference-import.md`
 - `dev/changes/stage-0-foundation/tasks/T-112-licence-inventory-and-notices.md`
+
+Changed only if the owner accepts T-071 separately; until then it stays
+VERIFIED and unchanged (owner's decision of 2026-12-18):
+
+- `dev/changes/stage-0-foundation/tasks/T-071-placeholder-notes.md`
+
+Expected changed paths against `main`, compared with
+`git diff --name-status main...<head>` and with the pull request's file list
+read through the API: 293, that is the 264 files of `reference/pcbsim/`, 17
+other new files and 12 changed files; 294 if T-071 is accepted separately.
+DR-0004 is not among them: it reaches `main` first, alone (owner's decision of
+2026-12-19). Pull request 3 is expected as GitHub #5. Any other path stops the
+work.
 
 Commits: the 196 source commits, unchanged; one integration commit of ours; our
 own commits.
@@ -590,3 +648,109 @@ approved this plan on 2026-12-12, with one correction: finding CP-6. The
 correction is incorporated in this file, in the proposal, in the slice files
 of S-02 and S-03 and in T-072, T-090 and T-111. Approval of the plan is not
 permission to carry it out.
+
+### Plan change of 2026-12-18
+
+The owner's decisions of 2026-12-18 (proposal, "Owner decisions of 2026-12-18
+that change this plan") change T-100, T-112, the proposal, this design and the
+slice file of S-03. The mechanical checks were run again on 2026-12-18 on the
+changed plan, read-only. The tables above keep the result of 2026-12-12.
+
+| Check | Result on 2026-12-18 |
+|---|---|
+| Every outcome maps to a task; every task serves an outcome | 10 outcomes, 11 tasks: complete. O7 is extended and stays with T-100 |
+| Every listed file is owned by a task of its unit | Pull request 3: the 264 files of `reference/pcbsim/`, 18 other new files and 12 changed files. The 12 new files of the supplementary licence documents and the corresponding source belong to T-100. `proposal.md` changes only in the plan-change commit (`Task: none`, `Kind: plan`), which also changes the plan text of T-100, T-112, S-03 and this design |
+| Every allowed path appears in a file list | Complete. T-071 stays in the allowed paths of T-100; its file changes only if the owner accepts T-071 separately |
+| Dependencies point to earlier tasks only | Complete; no dependency changed |
+| Classes equal the owner's decision | 5 fallback (T-071, T-072, T-090, T-100, T-111), 6 `docs-only`; each fallback task carries the two statements of CP-1 |
+| Every technical assumption has a verdict and a source; none is `conflicts` | 30 rows: 21 `holds`, 9 `unknown`. A30 is new; T-100 settles it before the commit that relies on it |
+| Every quotation of 25 or more characters is word for word in its source | The quotations added on 2026-12-18: all found |
+| The plan states no licence for PCBSim and names no application language or stack | Nothing found. Licences of bundled components are named where the owner's decisions of 2026-12-18 name them. The WebAssembly binary and the npm package are named only as a bundled component of PCBSim and its source, not as PCBStudio's stack |
+| Acceptance criteria | 91, in 11 tasks: AC13 of T-100 and AC7 of T-112 are new |
+| Changed paths of pull request 3 against `main` | 294 expected; 295 if T-071 is accepted separately |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-24 | O10 says that the repository holds no application code, build file, test framework or dependency. `reference/pcbsim/` holds PCBSim's code, and the two archives hold third-party code in packed form | O10; locked step 11; the owner's decisions of 2026-12-18 | O10 is not changed. It is read as PCBStudio's own application: the copy and the archives are third-party material, kept unchanged and never built, run or used as a dependency |
+| CP-25 | `docs/licences/third-party/` and `reference/corresponding-source/` are not named in workflow section 4, and five of the new files have names that begin with `LICENSE` or `COPYING` | Workflow section 4; rule (d) of the Windows job | As CP-11: no path that section 4 names is changed. Rule (d) reads only the repository root, so these files below the root do not trip it |
+| CP-26 | The commit that brings an archive in carries `Origin:`, and workflow 8.1 asks for a matching row "in the design and in the module's `SPEC.md`". No module receives the archives, so no `SPEC.md` exists; DR-0004 covers this case only for the PCBSim import | Workflow 8.1, step 6 and "Mechanical"; DR-0004 | As for the reference copy (DR-0004: "The reference copy is not a module."), the two origin rows in this design and `docs/licences/PCBSIM-CORRESPONDING-SOURCE.md` are the origin record. The workflow and DR-0004 are not edited |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.
+
+### Plan change of 2026-12-19
+
+The owner's decision of 2026-12-19, after the finding that runs on the branch
+of S-03 cannot make T-100 VERIFIED while DR-0004 is missing from `main`. It
+changes the proposal, this design, the slice file of S-03 and the plan text of
+T-100. No task is added, and no step of the locked sequence is added or moved:
+the governance pull request belongs to step 10.
+
+| Check | Result |
+|---|---|
+| Changed paths of the governance pull request against `main` | 1: DR-0004 |
+| Changed paths of the branch of S-03 against `main` after it takes `main` in | 23 |
+| Changed paths of pull request 3 against `main` | 293 expected; 294 if T-071 is accepted separately |
+| Merged pull requests of Stage 0 | Four: GitHub #1 (pull request 1) and GitHub #2 (pull request 2), merged; GitHub #4 (the governance pull request of DR-0004) and GitHub #5 (pull request 3), both expected. GitHub #3, the proof pull request of step 9, was closed unmerged |
+| Earlier records | Records written before 2026-12-19 that name pull request 3 "expected GitHub #4" keep their wording |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-27 | DR-0004 is in the governance set and is not on `main`. No run on the branch of S-03 counts as evidence, so T-100 cannot become VERIFIED; runs 50288659656 and 50294227409 do not count | Workflow section 10.2, rule 5; section 5; section 12, rules 2, 4 and 7 | DR-0004 travels alone in a governance pull request before pull request 3. After its merge and a green `repository-validation-main`, the branch of S-03 takes `main` in, and the run on that commit counts. The workflow is not edited |
+| CP-28 | Workflow section 20 lets Stage 0 pull requests carry governance files together with the other Stage 0 files; this pull request holds one governance file only | Workflow section 20; section 12, rules 2 and 4 | Read narrowly: section 20 permits pull requests that mix governance and other files; it does not prohibit a dedicated governance-only pull request that meets section 12, rule 2. This one holds only DR-0004, a decision record of the type governance change, and needs the owner's label after the latest commit and his merge, as section 20 requires. The workflow is not edited |
+| CP-29 | The proposal excluded "A fourth merged pull request inside Stage 0" | Proposal, "Out of scope"; T-120, "Rejected approaches" | Narrowed by the owner on 2026-12-19: excluded is any merged pull request other than pull requests 1, 2 and 3 and this governance pull request. It belongs to step 10, so the locked sequence gains no step, and Stage 0 has four merged pull requests |
+| CP-30 | The locked sequence asks for a review pass in a fresh read-only chat before every merge. Workflow section 11 writes one review per slice to `reviews/S-NN.md` in its own commit, and this pull request may hold only governance paths | The locked sequence; workflow section 11; section 12, rule 2; section 20 | The review pass runs in a fresh read-only chat before the merge. Its verdict is posted on the pull request as the owner's comment and recorded in T-100. Section 20: "Until automated enforcement exists, attempts and evidence are recorded in the task file or the pull request." No path is added to the pull request |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.
+
+### Plan change for step 11 (owner's decisions of 2026-12-18 and 2026-12-20)
+
+The owner's decision of 2026-12-18 on the order inside step 11 (Option A) and
+his decisions of 2026-12-20 (proposal, "Owner decisions of 2026-12-18 and
+2026-12-20 on the order inside step 11"). The change is the first activity of
+step 11. It changes the proposal, this design, the slice file of S-03 and the
+plan text of T-111 and T-112. No task is added and no new repository path is
+created: the existing task file of T-111 becomes one more changed path, so the
+comparison of the branch of S-03 with `main` goes from 23 to 24 paths. No step
+of the locked sequence is added or moved. The mechanical checks were run again
+on 2026-12-20 on the changed plan, read-only.
+
+Step 11 has seven planned pushes, listed in the slice file of S-03. Pull
+request 3 is this plan's name for the pull request of S-03; on GitHub it is
+expected as #5, and GitHub #3 is the proof pull request of step 9, closed
+unmerged. The owner opens pull request 3 after the sixth push. The review pass
+runs in a fresh, separate, read-only chat against the open pull request and
+the branch; that chat returns its verdict and writes nothing to the
+repository. The execution session records the verdict in `CH/reviews/S-03.md`,
+in its own commit, as the seventh push; that commit and the runs on it are
+part of the final evidence. A red run halts forward progress while the failure
+is diagnosed and is handled under workflow sections 10.1 to 10.5 as written
+("Failure modes"). Nothing in this change replaces that procedure.
+
+| Check | Result on 2026-12-20 |
+|---|---|
+| Dependencies point to earlier tasks only | Complete. The order in S-03 is T-100, T-112, T-111. T-112 depends on T-100; T-111 depends on T-100 and T-112; T-120 is unchanged |
+| At most one task in progress per slice | Kept: T-112 is VERIFIED before T-111 starts |
+| Governance set | This change touches no path of the governance set. At `93db3f2420d5db2fbd2f576b357cbbc113c640d6`, the commit before it, the governance set of the branch of S-03, 9 entries, is identical to the one on `main` at `6056cd256cb4f444c36225bb834605bad7eb3611` |
+| Changed paths of the branch of S-03 against `main` after this change | 24: the 23 of 2026-12-19 and the task file of T-111, an existing path |
+| Changed paths of pull request 3 against `main` | 293 expected; 294 if T-071 is accepted separately. Unchanged |
+| Acceptance criteria | 91, in 11 tasks. AC1 and AC4 of T-112 are reworded; none is added or removed |
+| Every technical assumption has a verdict and a source; none is `conflicts` | 32 rows: 30 `holds`, 2 `unknown` (A26 and A29, unchanged). A31 and A32 are new and settle what the reference-integrity step relies on |
+| Every quotation of 25 or more characters is word for word in its source | The quotations added on 2026-12-20: all found |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-31 | T-111 adds the reference-integrity step to both workflow files, which are in the governance set. From that commit no run of pull request 3 counts as evidence, so under rule 5 alone T-111 could not become VERIFIED and S-03 could not reach IN_REVIEW before the merge. Unlike DR-0004 (CP-27), the step cannot reach `main` alone and ahead of the import: without `reference/pcbsim/` it fails, so a pull request that held only the step could not pass its own required check | Workflow section 10.2, rule 5; section 5; section 12, rules 2 and 4; section 20; CP-7; assumption A11; T-111, AC6, AC7 and AC9; locked step 11 | T-112 is carried out first and becomes VERIFIED on a run that counts. The integration commit of T-111 is pushed before the step, and the run on it counts. Every run from the step on, the runs on the review-record commit among them, is recorded as a run under unverified definitions and as evidence for the owner. By the owner's ruling of 2026-12-20, for T-111 and S-03 only and word for word in T-111, T-111 may be recorded VERIFIED and S-03 may enter IN_REVIEW in pull request 3 once the non-run acceptance evidence is hand-verified. Two gates stay separate. Before his label, every run already started by the planned pushes, by the opening of pull request 3 and by the review commit is read and verified green, with every other gate that precedes the label. His label starts one more run, which is read and verified green before his merge and is not a condition for the label. The first run that counts for the changed definitions is the run of `repository-validation-main` on the merge commit of pull request 3. Rule 5 and the workflow are not edited, and the ruling is no general exception |
+| CP-32 | With T-112 before T-111, the inventory and the notices are written while `reference/pcbsim/` does not exist. AC1 of T-112 listed the PCBSim reference copy as an item in the repository, and AC4 asked for the path of PCBSim's licence file inside `reference/pcbsim/` | The owner's decisions of 2026-12-18 (Option A) and 2026-12-20; T-112, AC1 and AC4 | Both files describe the audited PCBSim source snapshot by its approved source commit and the audit evidence. Paths are given relative to that snapshot. A future destination under `reference/pcbsim/` is stated separately, with the statement that it does not exist until T-111 imports the snapshot, and never as an existing path |
+| CP-33 | This design said that the review chat writes `CH/reviews/S-NN.md` in its own commit and that the review file is written by the review chat and by no task | "Approach"; "Data and state"; workflow section 11; the owner's decision of 2026-12-20 | For S-03 the review chat returns its verdict and writes nothing to the repository; the execution session records the verdict in `CH/reviews/S-03.md`, in its own commit, as the seventh planned push. Workflow section 11 asks for one review per slice in a fresh chat, read-only, and for the verdict in `reviews/S-NN.md` in its own commit; both hold. The records of S-01 and S-02 are unchanged, and the workflow is not edited |
+| CP-34 | The reference-integrity step needs the source commit and its history in the runner's repository. The Windows job uses no checkout action; it fetches the ref of the event itself | T-111, AC6; "The Windows job", item 1; assumptions A19, A31 and A32 | The fetch has no depth limit and no filter, so the history of the commit of the event is complete (A31). The step does not rely on that silently. It is NOT EVALUATED if git reports a shallow repository or ends with an error itself, and FAILED if the source commit is not in that history, is not a commit or is not an ancestor (A32). In every such case the job fails. On GitHub this is first observed by the run after the step is pushed |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.

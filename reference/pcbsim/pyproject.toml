@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcbsim"
+version = "0.1.0"
+description = "Simulador de PCBs: importa KiCad, compila o firmware e corre a placa virtual"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+  "Topic :: System :: Emulators",
+]
+dependencies = [
+  "pywebview>=5; sys_platform == 'darwin' or sys_platform == 'win32'",
+  "pypdf[crypto]>=5",
+  "numpy>=1.26",  # grelha térmica (gradiente conjugado)  # texto das datasheets (índice de componentes); crypto: PDFs cifrados sem palavra-passe
+]
+
+[project.optional-dependencies]
+firmware = ["platformio"]
+dev = ["pytest", "graphifyy"]
+
+[project.urls]
+Repository = "https://github.com/rafaelandresmaio2005-ui/pcb-tester"
+Issues = "https://github.com/rafaelandresmaio2005-ui/pcb-tester/issues"
+
+[project.scripts]
+pcbsim = "pcbsim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pcbsim = ["ui/*.html", "ui/*.js", "ui/*.css", "ui/*.svg", "ui/orca/*", "ui/orca/img/*", "ui/orca/icones/*", "ui/icones/*.svg", "ui/icones/*.md", "ui/vendor/*", "biblioteca/*.toml", "biblioteca/*.md", "biblioteca/perifericos/*.toml", "biblioteca/perifericos/*.md", "biblioteca/termicos/*.toml", "biblioteca/termicos/*.md", "qemu_patches/*.patch", "ponte/*.c"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

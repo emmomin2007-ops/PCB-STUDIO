@@ -1,0 +1,440 @@
+# PCBSim on Windows: build Espressif's QEMU with the PCBSim patch for native Windows and check it
+# against a Linux reference built the way PCBSim itself supports.
+#
+# Everything runs on GitHub machines.
+#   firmware  builds examples/blink once (Linux) with PCBSim's own firmware code
+#   linux     reference: "pcbsim instalar-qemu --compilar", then the checks
+#   windows   the same command, "pcbsim instalar-qemu --compilar", which on Windows follows
+#             Espressif's own Windows recipe inside MSYS2 plus the PCBSim patch; then the same checks
+#   summary   compares the two reports and publishes everything as the pre-release
+#             "windows-qemu-latest", readable and downloadable without signing in
+name: windows-qemu
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/windows-qemu.yml"
+      - ".github/scripts/pcbsim_qemu_check.py"
+      - ".github/scripts/pcbsim_compare_reports.py"
+      - "src/pcbsim/qemu_patches/**"
+      - "src/pcbsim/qemu.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-qemu-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RECIPE: "1"  # Linux build: raise this number to force a rebuild when its build steps change
+  RECIPE_WIN: "3"  # Windows build: the same, for the Windows steps (3: built by PCBSim's own code, only the program PCBSim runs)
+  RELEASE_TAG: windows-qemu-latest
+
+jobs:
+  firmware:
+    name: Build the blink firmware once (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out PCBSim
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Reuse the PlatformIO toolchain from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-esp32-${{ hashFiles('examples/blink/firmware/platformio.ini') }}-v1
+
+      - name: Install PCBSim with PlatformIO
+        run: python -m pip install -q -e ".[firmware]"
+
+      - name: Build examples/blink with PCBSim's own firmware code
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          from pcbsim import firmware
+
+          out_dir = Path("firmware-out")
+          out_dir.mkdir(exist_ok=True)
+          build = firmware.build(
+              "examples/blink/firmware",
+              saida=lambda line: print(line, flush=True),
+              pasta=Path(os.environ["RUNNER_TEMP"]) / "pio-blink",
+          )
+          image = firmware.merge_flash(build.images, out_dir / "blink-esp32-flash.bin")
+          info = {
+              "env": build.env,
+              "flash_bytes": image.stat().st_size,
+              "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+              "parts": [
+                  {"offset": hex(offset), "file": path.name, "bytes": path.stat().st_size}
+                  for offset, path in build.images
+              ],
+          }
+          (out_dir / "blink-esp32-flash.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+          print(json.dumps(info, indent=2))
+
+      - name: Hand the firmware image to the other jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-blink-esp32
+          path: firmware-out/
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    name: Linux reference (PCBSim's own QEMU build)
+    needs: firmware
+    # Ubuntu 24.04: its compiler is of the same generation as this QEMU version (the newest Ubuntu is too new for it).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out PCBSim
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Libraries for building and running QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends build-essential git wget ninja-build pkg-config \
+            zlib1g-dev libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev libsdl2-dev libsdl2-2.0-0 libslirp0
+
+      - name: Read the pinned QEMU tag and the patch hash
+        id: pin
+        run: |
+          TAG="$(sed -n 's/^QEMU_TAG = "\(.*\)"/\1/p' src/pcbsim/qemu.py)"
+          SHA="$(sha256sum src/pcbsim/qemu_patches/entradas-gpio.patch | cut -d' ' -f1)"
+          test -n "$TAG"
+          test -n "$SHA"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "QEMU $TAG with patch $SHA"
+
+      - name: Restore a previous Linux build of the same QEMU and patch
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.pcbsim/qemu-pcbsim
+          key: pcbsim-qemu-linux-${{ env.RECIPE }}-${{ steps.pin.outputs.tag }}-${{ steps.pin.outputs.sha }}
+
+      - name: Install PCBSim
+        run: python -m pip install -q -e .
+
+      - name: Build the patched QEMU the way PCBSim does it
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p report-linux
+          set +e
+          pcbsim instalar-qemu --compilar > build-linux-full.log 2>&1
+          CODE=$?
+          set -e
+          tail -n 300 build-linux-full.log > report-linux/tail-log-linux-qemu-build.txt
+          if [ -f "$HOME/.pcbsim/qemu-src/build/meson-logs/meson-log.txt" ]; then
+            tail -n 300 "$HOME/.pcbsim/qemu-src/build/meson-logs/meson-log.txt" > report-linux/tail-linux-meson-log.txt
+          fi
+          if [ -f "$HOME/.pcbsim/qemu-src/build/config.log" ]; then
+            tail -n 200 "$HOME/.pcbsim/qemu-src/build/config.log" > report-linux/tail-linux-config-log.txt
+          fi
+          tail -n 60 build-linux-full.log
+          exit $CODE
+
+      - name: Save the Linux build for later runs
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.pcbsim/qemu-pcbsim
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Espressif's official QEMU for Linux (unpatched reference)
+        continue-on-error: true
+        run: pcbsim instalar-qemu
+
+      - name: Get the firmware image
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-blink-esp32
+          path: firmware
+
+      - name: Checks (same script as on Windows)
+        run: |
+          OFFICIAL="$HOME/.pcbsim/qemu/qemu/bin/qemu-system-xtensa"
+          if [ ! -x "$OFFICIAL" ]; then OFFICIAL=""; fi
+          python .github/scripts/pcbsim_qemu_check.py \
+            --qemu "$HOME/.pcbsim/qemu-pcbsim/bin/qemu-system-xtensa" \
+            --official "$OFFICIAL" \
+            --firmware-esp32 firmware/blink-esp32-flash.bin \
+            --pcbsim-src src \
+            --label linux \
+            --report-dir report-linux
+
+      - name: PCBSim's own headless run of the same image (reference)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p report-linux
+          set +e
+          pcbsim simular examples/blink --sem-interface --flash firmware/blink-esp32-flash.bin \
+            --duracao 6 --esperar-transicoes 4 --serie > report-linux/pcbsim-own-run-linux.txt 2>&1
+          echo "exit code: $?" >> report-linux/pcbsim-own-run-linux.txt
+          tail -n 40 report-linux/pcbsim-own-run-linux.txt
+
+      - name: Keep the Linux report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-linux
+          path: report-linux/
+          if-no-files-found: warn
+          retention-days: 30
+
+  windows:
+    name: Native Windows (Espressif's Windows recipe plus the PCBSim patch)
+    needs: firmware
+    runs-on: windows-2022
+    timeout-minutes: 150
+    env:
+      # Same MSYS2 environment as Espressif's build
+      MSYSTEM: MINGW64
+      CHERE_INVOKING: "yes"
+      MSYS: "winsymlinks:native"
+    steps:
+      - name: Keep LF line endings (the patch hash must match the Mac build)
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Check out PCBSim
+        uses: actions/checkout@v4
+        with:
+          path: pcbsim
+
+      - name: Read the pinned QEMU tag and the patch hash
+        id: pin
+        shell: bash
+        run: |
+          TAG="$(sed -n 's/^QEMU_TAG = "\(.*\)"/\1/p' pcbsim/src/pcbsim/qemu.py)"
+          SHA="$(sha256sum pcbsim/src/pcbsim/qemu_patches/entradas-gpio.patch | cut -d' ' -f1)"
+          test -n "$TAG"
+          test -n "$SHA"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short=${SHA:0:12}" >> "$GITHUB_OUTPUT"
+          echo "QEMU $TAG with patch $SHA"
+
+      - name: Restore a previous build of the same QEMU and patch
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: out/qemu
+          key: pcbsim-qemu-win-${{ env.RECIPE_WIN }}-${{ steps.pin.outputs.tag }}-${{ steps.pin.outputs.sha }}
+
+      - name: Set up MSYS2 with Espressif's package list
+        id: msys2
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@v2
+        with:
+          cache: true
+          msystem: MINGW64
+          install: >-
+            diffutils
+            git
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-glib2
+            mingw-w64-x86_64-libgcrypt
+            mingw-w64-x86_64-libiconv
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pixman
+            mingw-w64-x86_64-pkg-config
+            mingw-w64-x86_64-python
+            mingw-w64-x86_64-SDL2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build with PCBSim's own code (pcbsim instalar-qemu --compilar)
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          PCBSIM_MSYS2: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          # The same command a Windows user runs: Espressif's Windows recipe inside MSYS2, plus the PCBSim patch.
+          "MSYS2 at $env:PCBSIM_MSYS2"
+          python -m pip install -q -e pcbsim
+          python -m pcbsim instalar-qemu --compilar *> log-build.txt
+          $code = $LASTEXITCODE
+          Get-Content log-build.txt -Tail 40
+          if ($code -ne 0) { Get-Content log-build.txt -Tail 250; exit $code }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item -Recurse -Force "$env:USERPROFILE\.pcbsim\qemu-pcbsim" out\qemu
+          Get-ChildItem out\qemu -Recurse | Select-Object -ExpandProperty FullName
+
+      - name: Record what was built
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: |
+          test "$(cat out/qemu/share/pcbsim-patch.sha256)" = "${{ steps.pin.outputs.sha }}"
+          INFO=out/qemu/share/pcbsim-windows-build.txt
+          {
+            echo "QEMU tag: ${{ steps.pin.outputs.tag }}"
+            echo "PCBSim patch sha256: ${{ steps.pin.outputs.sha }}"
+            echo "PCBSim commit: ${{ github.sha }}"
+            echo "Built by: pcbsim instalar-qemu --compilar (src/pcbsim/qemu.py), inside MSYS2 MINGW64"
+            echo
+            echo "== compiler"
+            gcc --version | sed -n 1p
+            echo
+            echo "== DLLs imported by qemu-system-xtensa.exe"
+            objdump -p out/qemu/bin/qemu-system-xtensa.exe | grep "DLL Name" | sort -u
+            echo
+            echo "== files in bin"
+            ls -la out/qemu/bin
+            echo
+            echo "== MSYS2 packages used"
+            pacman -Q | grep -E "mingw-w64-x86_64-(gcc|glib2|libgcrypt|libiconv|gettext|pixman|SDL2|libslirp|zlib|pcre2|libffi|libgpg-error|crt|headers|winpthreads)" || true
+          } > "$INFO"
+          cat "$INFO"
+
+      - name: Save the build for later runs (kept even if a check below fails)
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: out/qemu
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Zip the Windows QEMU
+        shell: pwsh
+        run: Compress-Archive -Path out/qemu -DestinationPath pcbsim-qemu-windows-x86_64.zip -Force
+
+      - name: Espressif's official QEMU for Windows (unpatched reference)
+        continue-on-error: true
+        shell: python
+        run: |
+          import tarfile
+          import urllib.request
+          from pathlib import Path
+
+          tag = "${{ steps.pin.outputs.tag }}"
+          version = tag.removeprefix("esp-develop-").replace("-", "_")
+          url = (
+              f"https://github.com/espressif/qemu/releases/download/{tag}/"
+              f"qemu-xtensa-softmmu-esp_develop_{version}-x86_64-w64-mingw32.tar.xz"
+          )
+          archive = Path("official-qemu.tar.xz")
+          print("downloading", url, flush=True)
+          urllib.request.urlretrieve(url, archive)
+          with tarfile.open(archive, "r:xz") as bundle:
+              bundle.extractall("official", filter="data")
+          print(sorted(str(path) for path in Path("official").rglob("*.exe")))
+
+      - name: Get the firmware image
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-blink-esp32
+          path: firmware
+
+      - name: Checks on native Windows (same script as on Linux)
+        shell: pwsh
+        run: |
+          $arguments = @(
+            "pcbsim\.github\scripts\pcbsim_qemu_check.py",
+            "--qemu", "$env:GITHUB_WORKSPACE\out\qemu\bin\qemu-system-xtensa.exe",
+            "--firmware-esp32", "$env:GITHUB_WORKSPACE\firmware\blink-esp32-flash.bin",
+            "--pcbsim-src", "$env:GITHUB_WORKSPACE\pcbsim\src",
+            "--label", "windows",
+            "--report-dir", "$env:GITHUB_WORKSPACE\report-windows"
+          )
+          $official = "$env:GITHUB_WORKSPACE\official\qemu\bin\qemu-system-xtensa.exe"
+          if (Test-Path $official) { $arguments += @("--official", $official) }
+          python @arguments
+          exit $LASTEXITCODE
+
+      - name: Collect logs for the report
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p report-windows
+          if [ -f log-build.txt ]; then tail -n 400 log-build.txt > report-windows/tail-log-build.txt; fi
+          MESON_LOG="$USERPROFILE/.pcbsim/qemu-src/build/meson-logs/meson-log.txt"
+          if [ -f "$MESON_LOG" ]; then tail -n 400 "$MESON_LOG" > report-windows/tail-meson-log.txt; fi
+          if [ -f out/qemu/share/pcbsim-windows-build.txt ]; then cp out/qemu/share/pcbsim-windows-build.txt report-windows/; fi
+          ls -la report-windows
+
+      - name: Keep the Windows result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-windows
+          path: |
+            report-windows/
+            pcbsim-qemu-windows-x86_64.zip
+          if-no-files-found: warn
+          retention-days: 30
+
+  summary:
+    name: Compare Linux and Windows, publish the result
+    needs: [linux, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out PCBSim
+        uses: actions/checkout@v4
+
+      - name: Get every report
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Compare the Linux reference with Windows
+        run: |
+          LINUX_REPORT="$(find artifacts -name 'qemu-check-linux.json' | sed -n 1p)"
+          WINDOWS_REPORT="$(find artifacts -name 'qemu-check-windows.json' | sed -n 1p)"
+          python3 .github/scripts/pcbsim_compare_reports.py \
+            --linux "${LINUX_REPORT:-missing-linux-report}" \
+            --windows "${WINDOWS_REPORT:-missing-windows-report}" \
+            --out-dir publish
+          cat publish/esp32-comparison.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish as the pre-release "windows-qemu-latest"
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p publish
+          find artifacts -type f \( -name '*.json' -o -name '*.md' -o -name '*.txt' -o -name '*.zip' -o -name '*.bin' \) -exec cp -n {} publish/ \;
+          echo "linux: ${{ needs.linux.result }}, windows: ${{ needs.windows.result }}" > publish/job-status.txt
+          if [ ! -f publish/pcbsim-qemu-windows-x86_64.zip ]; then
+            # This run built no Windows QEMU: keep the one of the last run that did.
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "pcbsim-qemu-windows-x86_64.zip" --dir publish || true
+            echo "the Windows QEMU in this release was not built by this run" >> publish/job-status.txt
+          fi
+          ls -la publish
+          {
+            echo "Automated check of Espressif QEMU with the PCBSim patch on native Windows (x86_64), compared with a Linux reference."
+            echo
+            echo "Jobs: linux ${{ needs.linux.result }}, windows ${{ needs.windows.result }}. Built from commit ${GITHUB_SHA::7}."
+            echo "Start with esp32-comparison.md, then qemu-check-windows.md and qemu-check-linux.md."
+            echo
+            echo "QEMU is licensed GPL-2.0-or-later. Source: https://github.com/espressif/qemu at the tag pinned in src/pcbsim/qemu.py,"
+            echo "plus src/pcbsim/qemu_patches/entradas-gpio.patch from this repository. Build recipe: .github/workflows/windows-qemu.yml."
+            echo "blink-esp32-flash.bin is examples/blink from this repository, built with PlatformIO."
+          } > notes.md
+          gh release delete "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$RELEASE_TAG" publish/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Windows QEMU check (linux ${{ needs.linux.result }}, windows ${{ needs.windows.result }})" --notes-file notes.md
