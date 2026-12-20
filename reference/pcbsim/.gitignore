@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pcbsim/
+.pio/
+build/
+dist/
+graphify-out/
+*.kicad_sch-bak
+*.lck
+fp-info-cache
+src/pcbsim/ponte/_ponte_spice.*

@@ -1,0 +1,27 @@
+PCBSim @VERSAO@ para macOS (Apple Silicon): instalar
+
+A app só tem assinatura ad hoc (sem conta de programador da Apple). Copiada
+deste .dmg descarregado no browser, leva a marca de quarentena e o macOS não a
+deixa arrancar: fica a saltar na Dock e não abre janela nenhuma.
+
+1. Arrasta o PCBSim.app para a pasta Aplicações.
+
+2. No Terminal, tira a quarentena:
+
+   xattr -dr com.apple.quarantine /Applications/PCBSim.app
+
+3. Abre a app:
+
+   open /Applications/PCBSim.app
+
+Se já a abriste antes do passo 2 e ficou a saltar na Dock, tirar a quarentena
+já não chega: o macOS continua a bloquear a app nesse sítio, mesmo copiada de
+novo. Fecha-a, apaga-a e instala-a na pasta Aplicações do teu utilizador:
+
+   pkill -x PCBSim
+   rm -rf /Applications/PCBSim.app
+   mkdir -p ~/Applications
+   ditto --noqtn "/Volumes/PCBSim @VERSAO@/PCBSim.app" ~/Applications/PCBSim.app
+   open ~/Applications/PCBSim.app
+
+Mais informação em docs/app-mac.md, no repositório.
