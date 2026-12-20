@@ -1,7 +1,7 @@
 # T-111: PCBSim reference import
 
 ```
-id: T-111   slice: S-03   status: DRAFT   depends_on: [T-100, T-112]
+id: T-111   slice: S-03   status: IN_PROGRESS   depends_on: [T-100, T-112]
 arch_refs: [section 1 rows 4, 5 and 9, section 15 Stage 0 row]
 allowed_paths: [reference/pcbsim/** (only through the integration commit),
                 .github/workflows/pr-checks.yml, .github/workflows/main-checks.yml,
