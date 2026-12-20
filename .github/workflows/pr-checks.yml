@@ -29,7 +29,7 @@ jobs:
           # Repository validation. The rules read the committed tree of the commit of
           # the event with git. Nothing is checked out. Each rule ends as PASSED, FAILED
           # or NOT EVALUATED. A FAILED rule prints one error annotation. A rule that is
-          # NOT EVALUATED prints a plain log line. The job passes only if all four rules
+          # NOT EVALUATED prints a plain log line. The job passes only if all five rules
           # passed.
           Set-StrictMode -Version 3.0
           $PSNativeCommandUseErrorActionPreference = $false
@@ -45,8 +45,8 @@ jobs:
           $notEvaluated = 0
 
           # Rule (a): the fetched commit is the commit of the event.
-          # If it is not, no tree of the event is available: rules (b), (c) and (d) are
-          # then reported as NOT EVALUATED, never as passed.
+          # If it is not, no tree of the event is available: rules (b) to (e) are then
+          # reported as NOT EVALUATED, never as passed.
           $commit = $null
           $reason = ''
           if (($eventRef -cnotmatch '^refs/') -or ($eventCommit -cnotmatch '^[0-9a-f]{40}\z')) {
@@ -175,9 +175,104 @@ jobs:
               $notEvaluated = $notEvaluated + 1
           }
 
-          Write-Output ('repository-validation: ' + $passed + ' of 4 rules passed, ' + $failed + ' failed, ' +
+          # Rule (e): reference integrity (DR-0004). The entry reference/pcbsim of the
+          # commit of the event is a folder whose tree is the source tree, and the source
+          # commit is an ancestor of the commit of the event. The rule compares object
+          # ids. It reads no file of the copy and runs nothing of it. The fetch above
+          # sets no depth limit, so the history of the commit of the event is complete.
+          # The rule checks this: it is NOT EVALUATED if git reports a shallow repository,
+          # and NOT EVALUATED whenever git itself ends with an error.
+          $referencePath = 'reference/pcbsim'
+          $sourceTree = '9bb700b53f94c33268f50d468aaa13fbb38029b1'
+          $sourceCommit = 'a297f9282ab2bb21078d57fa4ffb954c3ac32449'
+          $state = ''
+          $detail = ''
+          if ($null -eq $commit) {
+              $state = 'NOT EVALUATED'
+              $detail = 'no commit of the event is available, see rule (a)'
+          }
+          if ($state -ceq '') {
+              $referenceEntries = @(git -c core.quotepath=true ls-tree $commit -- $referencePath)
+              if ($LASTEXITCODE -ne 0) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git ls-tree ended with exit code ' + $LASTEXITCODE
+              } elseif ($referenceEntries.Count -ne 1) {
+                  $state = 'FAILED'
+                  $detail = 'the commit of the event must hold the folder ' + $referencePath +
+                      '; found ' + $referenceEntries.Count + ' entries for that path'
+              } else {
+                  $fields = $referenceEntries[0] -split "`t", 2
+                  $entryParts = $fields[0] -split ' '
+                  $type = $entryParts[1]
+                  $tree = $entryParts[2]
+                  if (($type -cne 'tree') -or ($tree -cne $sourceTree)) {
+                      $state = 'FAILED'
+                      $detail = 'the tree of ' + $referencePath + ' must be ' + $sourceTree + '; found type ' +
+                          ($type -replace $unsafe, '?') + ' with the id ' + ($tree -replace $unsafe, '?')
+                  }
+              }
+          }
+          if ($state -ceq '') {
+              $shallow = [string] (git rev-parse --is-shallow-repository)
+              if ($LASTEXITCODE -ne 0) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git rev-parse ended with exit code ' + $LASTEXITCODE
+              } elseif ($shallow -cne 'false') {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git does not report a complete history (is-shallow-repository: ' +
+                      ($shallow -replace $unsafe, '?') + '), so the ancestry of the source commit cannot be evaluated'
+              }
+          }
+          if ($state -ceq '') {
+              git cat-file -e $sourceCommit
+              if ($LASTEXITCODE -eq 1) {
+                  $state = 'FAILED'
+                  $detail = 'the source commit ' + $sourceCommit +
+                      ' is not in the history of the commit of the event'
+              } elseif ($LASTEXITCODE -ne 0) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git cat-file -e ended with exit code ' + $LASTEXITCODE
+              }
+          }
+          if ($state -ceq '') {
+              $sourceType = [string] (git cat-file -t $sourceCommit)
+              if ($LASTEXITCODE -ne 0) {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git cat-file -t ended with exit code ' + $LASTEXITCODE
+              } elseif ($sourceType -cne 'commit') {
+                  $state = 'FAILED'
+                  $detail = 'the object ' + $sourceCommit + ' is of the type ' +
+                      ($sourceType -replace $unsafe, '?') + ', not a commit'
+              }
+          }
+          if ($state -ceq '') {
+              git merge-base --is-ancestor $sourceCommit $commit
+              if ($LASTEXITCODE -eq 0) {
+                  $state = 'PASSED'
+              } elseif ($LASTEXITCODE -eq 1) {
+                  $state = 'FAILED'
+                  $detail = 'the source commit ' + $sourceCommit +
+                      ' is not an ancestor of the commit of the event'
+              } else {
+                  $state = 'NOT EVALUATED'
+                  $detail = 'git merge-base ended with exit code ' + $LASTEXITCODE
+              }
+          }
+          if ($state -ceq 'PASSED') {
+              Write-Output ('rule (e), path ' + $referencePath + '/: PASSED, its tree is ' + $sourceTree +
+                  ' and the source commit ' + $sourceCommit + ' is an ancestor of the commit of the event')
+              $passed = $passed + 1
+          } elseif ($state -ceq 'FAILED') {
+              Write-Output ('::error::repository-validation, rule (e), path ' + $referencePath + '/: FAILED: ' + $detail)
+              $failed = $failed + 1
+          } else {
+              Write-Output ('rule (e), path ' + $referencePath + '/: NOT EVALUATED: ' + $detail)
+              $notEvaluated = $notEvaluated + 1
+          }
+
+          Write-Output ('repository-validation: ' + $passed + ' of 5 rules passed, ' + $failed + ' failed, ' +
               $notEvaluated + ' not evaluated')
-          if ($passed -ne 4) {
+          if ($passed -ne 5) {
               exit 1
           }
           exit 0
