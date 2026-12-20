@@ -16,7 +16,8 @@ the repository. The supplementary licence documents of the bundled components
 and the corresponding source of the bundled WebAssembly binary are in the
 repository too, outside the copy (T-100, AC13).
 
-**Tasks in order:** T-100, T-111, T-112.
+**Tasks in order:** T-100, T-112, T-111 (owner's decision of 2026-12-18,
+Option A).
 
 **Blocked tasks:** none (required before review and merge).
 
@@ -24,10 +25,14 @@ repository too, outside the copy (T-100, AC13).
 
 - S-02 is accepted, and `repository-validation-main` is green on its merge.
 - OA-08 is done, and T-090 is accepted.
+- For T-112: T-100 is VERIFIED.
 - For T-111: T-100 is VERIFIED, with the owner's AC5 confirmation, his final
   AC9 ruling and his AC12 approval; the owner has seen the audit record and
   DR-0004 and has given his go (locked step 10: "Shown to the owner before
-  any import."); and he has given his separate, explicit start for T-111.
+  any import."); T-112 is VERIFIED, and its prominent Open CASCADE notice is
+  committed and publicly available on GitHub before the integration commit of
+  T-111 is made (owner's decisions of 2026-12-18); and he has given his
+  separate, explicit start for T-111.
 
 **Exact file list:** the design, "Pull request 3". It also carries the proof
 record of step 9: `CH/tasks/T-090-proof-of-protection.md` (changed) and
@@ -48,6 +53,54 @@ wording. After its review pass, the owner's label and his merge, and with
 (section 12, rule 7). The run of `repository-validation` on that commit is the
 run that can make T-100 VERIFIED.
 
+**Runs that count in step 11** (owner's decisions of 2026-12-18 and
+2026-12-20; T-111, "Lifecycle"). T-112 changes no path of the governance set:
+it becomes VERIFIED on a run that counts under section 10.2, rule 5, before
+the reference-integrity step of T-111 reaches this branch. The integration
+commit of T-111 is pushed before that step, and the run on it counts. The step
+changes both workflow files, so every later run, on this branch and on pull
+request 3, is a run under unverified definitions and is recorded as such, as
+evidence for the owner's review. By the owner's ruling of 2026-12-20, for
+T-111 and this slice only, T-111 may be recorded VERIFIED and this slice may
+enter IN_REVIEW in pull request 3 once the non-run acceptance evidence is
+hand-verified. Its condition "tier 1 green on the final commit" (workflow
+section 5) stays DUE until the runs on the final commit are read and verified
+green: no DUE item is recorded as MET merely because a commit was pushed or a
+run exists. The gates stay separate. The review is considered complete only
+when the run that the opening of pull request 3 starts and every run that the
+push of the review record starts are read and verified green. Before the
+owner applies `owner-approved`, every run already started by the planned
+pushes, by the opening of pull request 3 and by the review commit is read and
+verified green, and so is every other gate that precedes the label. Applying
+the label starts one more run; that run is read and verified green before he
+merges and is not a condition for applying the label. The first run that
+counts for the changed definitions is the run of `repository-validation-main`
+on the merge commit of pull request 3.
+
+**Planned pushes of step 11**, in this order (owner's decisions of
+2026-12-20): (1) the plan change for step 11; (2) the work of T-112; (3) T-112
+VERIFIED; (4) the integration commit of T-111; (5) the reference-integrity
+step; (6) T-111 VERIFIED and this slice IN_REVIEW; (7) the review record
+`CH/reviews/S-03.md`, in its own commit. The run that each push starts is read
+and verified green before the next step. A red run halts forward progress
+while the failure is diagnosed; it is handled under workflow sections 10.1 to
+10.5 as written (T-111, "Verification commands and tier").
+
+**Pull request 3, the review and the review record** (owner's decisions of
+2026-12-20). Pull request 3 is this plan's name for the pull request of this
+slice; on GitHub it is expected as #5. GitHub #3 is the proof pull request of
+step 9, closed unmerged. The owner opens pull request 3 after the sixth push.
+The run that the opening starts is read and verified green before the review
+is considered complete and before any later gated step. The review pass runs
+in a fresh, separate, read-only chat against the open pull request and the
+branch. That chat returns its verdict and writes nothing to the repository.
+The execution session records the verdict in `CH/reviews/S-03.md`, in its own
+commit, as the seventh push. The runs that this push starts are read and
+verified green, with all other outstanding required runs, before the owner
+applies `owner-approved`. That commit and the runs on it are part of the final
+evidence of this slice; the later change `stage-0-archive` records them with
+the label and the merge.
+
 **Verification.**
 
 1. `repository-validation` is green on the final commit, with the
@@ -55,7 +108,8 @@ run that can make T-100 VERIFIED.
    and the runs of the pull request. It is a required check by then. The pull request
    changes files of the governance set, so the run is evidence for the owner;
    the verdict is his label and merge (workflow section 12, rule 4, and
-   section 20).
+   section 20). These runs are runs under unverified definitions (section
+   10.2, rule 5; "Runs that count in step 11" above).
 2. By hand, recorded in T-111: the tree of `reference/pcbsim/` equals the
    source tree; the source commit is an ancestor; 196 commits; the SHA-256 list
    computed from the branch equals `docs/licences/PCBSIM-SHA256.txt`.
@@ -64,7 +118,9 @@ run that can make T-100 VERIFIED.
    and with the pull request's file list read through the API, not with the
    web page's diff view.
 4. The review pass repeats points 2 and 3 from GitHub, and AC13 of T-100 from
-   the public sources, and writes `CH/reviews/S-03.md` in its own commit.
+   the public sources, and returns its verdict. It writes nothing to the
+   repository: the execution session records the verdict in
+   `CH/reviews/S-03.md`, in its own commit (owner's decision of 2026-12-20).
 5. The owner applies `owner-approved` after the latest commit. The label
    change starts one more run. He merges with a merge commit when it is green.
 6. After the merge, `repository-validation-main` runs on `main` and must be

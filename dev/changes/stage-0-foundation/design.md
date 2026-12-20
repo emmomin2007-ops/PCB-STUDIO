@@ -23,7 +23,9 @@ are repository paths. `CH/` stands for `dev/changes/stage-0-foundation/`.
 - Before every merge the review pass runs in a fresh read-only chat (workflow
   section 11). Its only write is `CH/reviews/S-NN.md`, in its own commit. Then
   the owner applies `owner-approved` after the latest commit and merges with a
-  merge commit.
+  merge commit. For S-03 the review chat writes nothing to the repository: it
+  returns its verdict, and the execution session records it in
+  `CH/reviews/S-03.md`, in its own commit (owner's decision of 2026-12-20).
 - The evidence that a slice was accepted can only be written after its merge.
   The next pull request writes it. For S-03 the later change `stage-0-archive`
   writes it.
@@ -67,7 +69,7 @@ is read as the specification itself, unchanged. No second version is written.
 | OA-03 (noreply address) | T-040 |
 | OA-05 (settings, first protection step, label) | The slice file of S-01 |
 | OA-08 (required check, branch up to date) | T-090 |
-| Review verdict of a slice | `CH/reviews/S-NN.md`, written by the review chat |
+| Review verdict of a slice | `CH/reviews/S-NN.md`, written by the review chat; for S-03, recorded by the execution session from the verdict that the review chat returns (owner's decision of 2026-12-20) |
 | Diagnosis of a failed run | `CH/diagnosis/T-NNN-C<k>-A<n>.md` (workflow 10.1) |
 | Repair attempts | The attempt log of the task file |
 | Proof of protection | The unmerged proof pull request, and T-090 |
@@ -83,7 +85,9 @@ file and of its slice file; these paths stand in its `allowed_paths` under
 first task of the next pull request writes it, in a commit of `Kind: status`:
 T-071 writes it for S-01, T-100 writes it for S-02, and the later change
 `stage-0-archive` writes it for S-03. The review file of a slice is written by
-the review chat and by no task.
+the review chat and by no task; for S-03 the execution session records it, in
+a commit of no task, from the verdict that the review chat returns (owner's
+decision of 2026-12-20).
 
 After pull request 1 is merged, the repository copy of every plan file is the
 authority. The local folder on the owner's PC is then a copy as of pull request
@@ -183,12 +187,15 @@ Sources marked [G1] to [K5] are listed under "Sources read on 2026-12-12".
 | A28 | The branch filter `slice/**` matches every slice branch name, and pull requests have the activity types `opened`, `reopened`, `synchronize`, `labeled` and `unlabeled` | behaviour | holds | [G6]: "Matches zero or more of any character."; [G5] lists these activity types | T-072 |
 | A29 | When one commit has two results named `repository-validation`, one from the push and one from the pull request, the required check is satisfied when both are green | behaviour | unknown | Workflow section 18, to-confirm item 3. Observed at pull request 2, before the check is required, and at pull request 3 | none: a merge is made only when the merge box allows it; if the box stays blocked while every result is green, work stops and the owner is asked |
 | A30 | The source archive of Open CASCADE 7.6.1, tag `V7_6_1`, commit `d2abb6d844231cb8f29be6894440874a4700e4a5`, is one file of at most 100 MiB, so GitHub accepts it | data | holds | GitHub blocks files larger than 100 MiB (its documentation on large files, read by T-100 on 2026-12-18). Measured by T-100 on 2026-12-18 from the fetched file, before commit `7b4b06dad17a2167cff18763c5c162b1b98171cd`: 48,218,968 bytes (45.99 MiB) | T-100 |
+| A31 | The Windows job uses no checkout action. It fetches the ref of the event with `git fetch`, without a depth limit and without a filter, so the runner's repository is not shallow and holds every commit that is reachable from the commit of the event | behaviour | holds | `.github/workflows/pr-checks.yml` and `.github/workflows/main-checks.yml` at `93db3f2420d5db2fbd2f576b357cbbc113c640d6`, the `run:` block: `git init --quiet .`, `git remote add origin`, `git -c credential.helper= fetch --quiet --no-tags origin $eventRef`; the word `uses:` and the options `--depth` and `--filter` do not occur. Git's documentation of `git fetch`, read on 2026-12-20: it fetches refs "along with the objects necessary to complete their histories", and `--depth` is the option that limits this: "Limit fetching to the specified number of commits from the tip of each remote branch history." The reference-integrity step does not rely on this silently: it is NOT EVALUATED unless `git rev-parse --is-shallow-repository` prints `false`. On GitHub it is first observed by the run after the step is pushed | T-111 |
+| A32 | Git reports what the reference-integrity step asks for by its exit status or its output: whether the repository is shallow, whether an object exists and what its type is, and whether one commit is an ancestor of another | behaviour | holds | Git's documentation, read on 2026-12-20. `git rev-parse --is-shallow-repository` prints `true` for a shallow repository and `false` otherwise. `git cat-file -e` exits with zero status if the object exists, and `git cat-file -t` shows the type of the object. `git merge-base --is-ancestor`: "Errors are signaled by a non-zero status that is not 1." Tried read-only with Git 2.56.1 on the owner's PC on 2026-12-20: `cat-file -e` ended with 0 for an existing object and with 1 for a missing one; `cat-file -t` ended with 128 for a missing one; `merge-base --is-ancestor` ended with 0, 1 and 128 | T-111 |
 
 No assumption has the verdict `conflicts`. Every `unknown` is settled by a task
 that its dependents name in `depends_on` (A21 to A25: T-100), or by the owner's
 statement before the task can start (A26). Nothing relies on A27 and A29: both
 are observed on the repository, each with a stop rule. A30 is settled by T-100
-itself before the commit that relies on it.
+itself before the commit that relies on it. A31 and A32 were added on
+2026-12-20, with their sources, before T-111 relies on them.
 
 ## Reused code and origin
 
@@ -207,7 +214,8 @@ section 8.1 begin when a piece is taken from the reference copy into a module
 T-100 completes the row of PCBSim before any code is taken (workflow 8.1,
 step 1). The rows of the two archives are written by the plan change of
 2026-12-18, before either archive is committed; the commit that brings an
-archive in carries `Origin:` (workflow 8.1, step 6). T-111 depends on T-100.
+archive in carries `Origin:` (workflow 8.1, step 6). T-111 depends on T-100
+and, by the owner's decision of 2026-12-18 (Option A), on T-112.
 
 ## Third-party text in the documents of pull request 1
 
@@ -429,10 +437,10 @@ Changed:
 - `.github/workflows/main-checks.yml` (the same step)
 - `THIRD_PARTY_NOTICES.md` (PCBSim's entry; one entry per bundled component)
 - `dev/changes/stage-0-foundation/proposal.md` (the plan changes of 2026-12-18
-  and 2026-12-19)
+  and 2026-12-19, and the plan change for step 11)
 - `dev/changes/stage-0-foundation/design.md` (the plan changes of 2026-12-18
   and 2026-12-19; then the origin row of PCBSim, A20 to A25, A27, A10 and the
-  verdict of A30)
+  verdict of A30; then the plan change for step 11)
 - `dev/changes/stage-0-foundation/slices/S-02-repository-validation.md`
 - `dev/changes/stage-0-foundation/tasks/T-072-repository-validation-check.md`
 - `dev/changes/stage-0-foundation/tasks/T-090-proof-of-protection.md`
@@ -696,6 +704,53 @@ Findings of this pass:
 | CP-28 | Workflow section 20 lets Stage 0 pull requests carry governance files together with the other Stage 0 files; this pull request holds one governance file only | Workflow section 20; section 12, rules 2 and 4 | Read narrowly: section 20 permits pull requests that mix governance and other files; it does not prohibit a dedicated governance-only pull request that meets section 12, rule 2. This one holds only DR-0004, a decision record of the type governance change, and needs the owner's label after the latest commit and his merge, as section 20 requires. The workflow is not edited |
 | CP-29 | The proposal excluded "A fourth merged pull request inside Stage 0" | Proposal, "Out of scope"; T-120, "Rejected approaches" | Narrowed by the owner on 2026-12-19: excluded is any merged pull request other than pull requests 1, 2 and 3 and this governance pull request. It belongs to step 10, so the locked sequence gains no step, and Stage 0 has four merged pull requests |
 | CP-30 | The locked sequence asks for a review pass in a fresh read-only chat before every merge. Workflow section 11 writes one review per slice to `reviews/S-NN.md` in its own commit, and this pull request may hold only governance paths | The locked sequence; workflow section 11; section 12, rule 2; section 20 | The review pass runs in a fresh read-only chat before the merge. Its verdict is posted on the pull request as the owner's comment and recorded in T-100. Section 20: "Until automated enforcement exists, attempts and evidence are recorded in the task file or the pull request." No path is added to the pull request |
+
+The owner approved the exact text of this change before it was committed.
+Approval of the change is not permission to carry it out.
+
+### Plan change for step 11 (owner's decisions of 2026-12-18 and 2026-12-20)
+
+The owner's decision of 2026-12-18 on the order inside step 11 (Option A) and
+his decisions of 2026-12-20 (proposal, "Owner decisions of 2026-12-18 and
+2026-12-20 on the order inside step 11"). The change is the first activity of
+step 11. It changes the proposal, this design, the slice file of S-03 and the
+plan text of T-111 and T-112. No task is added and no new repository path is
+created: the existing task file of T-111 becomes one more changed path, so the
+comparison of the branch of S-03 with `main` goes from 23 to 24 paths. No step
+of the locked sequence is added or moved. The mechanical checks were run again
+on 2026-12-20 on the changed plan, read-only.
+
+Step 11 has seven planned pushes, listed in the slice file of S-03. Pull
+request 3 is this plan's name for the pull request of S-03; on GitHub it is
+expected as #5, and GitHub #3 is the proof pull request of step 9, closed
+unmerged. The owner opens pull request 3 after the sixth push. The review pass
+runs in a fresh, separate, read-only chat against the open pull request and
+the branch; that chat returns its verdict and writes nothing to the
+repository. The execution session records the verdict in `CH/reviews/S-03.md`,
+in its own commit, as the seventh push; that commit and the runs on it are
+part of the final evidence. A red run halts forward progress while the failure
+is diagnosed and is handled under workflow sections 10.1 to 10.5 as written
+("Failure modes"). Nothing in this change replaces that procedure.
+
+| Check | Result on 2026-12-20 |
+|---|---|
+| Dependencies point to earlier tasks only | Complete. The order in S-03 is T-100, T-112, T-111. T-112 depends on T-100; T-111 depends on T-100 and T-112; T-120 is unchanged |
+| At most one task in progress per slice | Kept: T-112 is VERIFIED before T-111 starts |
+| Governance set | This change touches no path of the governance set. At `93db3f2420d5db2fbd2f576b357cbbc113c640d6`, the commit before it, the governance set of the branch of S-03, 9 entries, is identical to the one on `main` at `6056cd256cb4f444c36225bb834605bad7eb3611` |
+| Changed paths of the branch of S-03 against `main` after this change | 24: the 23 of 2026-12-19 and the task file of T-111, an existing path |
+| Changed paths of pull request 3 against `main` | 293 expected; 294 if T-071 is accepted separately. Unchanged |
+| Acceptance criteria | 91, in 11 tasks. AC1 and AC4 of T-112 are reworded; none is added or removed |
+| Every technical assumption has a verdict and a source; none is `conflicts` | 32 rows: 30 `holds`, 2 `unknown` (A26 and A29, unchanged). A31 and A32 are new and settle what the reference-integrity step relies on |
+| Every quotation of 25 or more characters is word for word in its source | The quotations added on 2026-12-20: all found |
+
+Findings of this pass:
+
+| ID | Finding | Basis | Handling in the plan |
+|---|---|---|---|
+| CP-31 | T-111 adds the reference-integrity step to both workflow files, which are in the governance set. From that commit no run of pull request 3 counts as evidence, so under rule 5 alone T-111 could not become VERIFIED and S-03 could not reach IN_REVIEW before the merge. Unlike DR-0004 (CP-27), the step cannot reach `main` alone and ahead of the import: without `reference/pcbsim/` it fails, so a pull request that held only the step could not pass its own required check | Workflow section 10.2, rule 5; section 5; section 12, rules 2 and 4; section 20; CP-7; assumption A11; T-111, AC6, AC7 and AC9; locked step 11 | T-112 is carried out first and becomes VERIFIED on a run that counts. The integration commit of T-111 is pushed before the step, and the run on it counts. Every run from the step on, the runs on the review-record commit among them, is recorded as a run under unverified definitions and as evidence for the owner. By the owner's ruling of 2026-12-20, for T-111 and S-03 only and word for word in T-111, T-111 may be recorded VERIFIED and S-03 may enter IN_REVIEW in pull request 3 once the non-run acceptance evidence is hand-verified. Two gates stay separate. Before his label, every run already started by the planned pushes, by the opening of pull request 3 and by the review commit is read and verified green, with every other gate that precedes the label. His label starts one more run, which is read and verified green before his merge and is not a condition for the label. The first run that counts for the changed definitions is the run of `repository-validation-main` on the merge commit of pull request 3. Rule 5 and the workflow are not edited, and the ruling is no general exception |
+| CP-32 | With T-112 before T-111, the inventory and the notices are written while `reference/pcbsim/` does not exist. AC1 of T-112 listed the PCBSim reference copy as an item in the repository, and AC4 asked for the path of PCBSim's licence file inside `reference/pcbsim/` | The owner's decisions of 2026-12-18 (Option A) and 2026-12-20; T-112, AC1 and AC4 | Both files describe the audited PCBSim source snapshot by its approved source commit and the audit evidence. Paths are given relative to that snapshot. A future destination under `reference/pcbsim/` is stated separately, with the statement that it does not exist until T-111 imports the snapshot, and never as an existing path |
+| CP-33 | This design said that the review chat writes `CH/reviews/S-NN.md` in its own commit and that the review file is written by the review chat and by no task | "Approach"; "Data and state"; workflow section 11; the owner's decision of 2026-12-20 | For S-03 the review chat returns its verdict and writes nothing to the repository; the execution session records the verdict in `CH/reviews/S-03.md`, in its own commit, as the seventh planned push. Workflow section 11 asks for one review per slice in a fresh chat, read-only, and for the verdict in `reviews/S-NN.md` in its own commit; both hold. The records of S-01 and S-02 are unchanged, and the workflow is not edited |
+| CP-34 | The reference-integrity step needs the source commit and its history in the runner's repository. The Windows job uses no checkout action; it fetches the ref of the event itself | T-111, AC6; "The Windows job", item 1; assumptions A19, A31 and A32 | The fetch has no depth limit and no filter, so the history of the commit of the event is complete (A31). The step does not rely on that silently. It is NOT EVALUATED if git reports a shallow repository or ends with an error itself, and FAILED if the source commit is not in that history, is not a commit or is not an ancestor (A32). In every such case the job fails. On GitHub this is first observed by the run after the step is pushed |
 
 The owner approved the exact text of this change before it was committed.
 Approval of the change is not permission to carry it out.

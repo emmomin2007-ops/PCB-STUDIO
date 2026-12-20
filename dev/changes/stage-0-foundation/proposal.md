@@ -104,6 +104,9 @@ None. Stage 0 has no product content.
 - Plan change of 2026-12-19: see "Owner decision of 2026-12-19 that changes
   this plan" below. The owner approved its exact text before it was
   committed.
+- Plan change for step 11: see "Owner decisions of 2026-12-18 and 2026-12-20
+  on the order inside step 11" below. The owner approved its exact text
+  before it was committed.
 
 ## The locked sequence, word for word
 
@@ -173,7 +176,7 @@ slice).
 | 8 | Owner action OA-08 | Owner |
 | 9 | Task T-090, no slice | Assistant and owner |
 | 10 | Task T-100, first task of slice S-03, with the supplementary licence documents and the corresponding source; DR-0004 reaches `main` alone in a governance pull request | Assistant; shown to the owner before any import; for the governance pull request: review chat; owner opens, labels, merges |
-| 11 | Slice S-03: tasks T-111, T-112, with the record of T-100 | Assistant prepares; review chat; owner opens, labels, merges |
+| 11 | Slice S-03: tasks T-112, T-111, with the record of T-100 | Assistant prepares; review chat; owner opens, labels, merges |
 | 12 | Task T-120, no slice | Assistant writes; owner accepts |
 
 The first two digits of a task number are the step of the locked sequence.
@@ -341,6 +344,87 @@ task is added; the locked sequence is unchanged.
    carry governance files together with the other Stage 0 files; it does not
    prohibit a dedicated governance-only pull request that meets section 12,
    rule 2 (design, CP-28). The workflow is not edited.
+
+## Owner decisions of 2026-12-18 and 2026-12-20 on the order inside step 11
+
+Decided by the owner on 2026-12-18 in the step 10 chat (Option A) and on
+2026-12-20 in the step 11 chat. They change T-111, T-112, this proposal, the
+design and the slice file of S-03. No task is added and no new repository path
+is created: the existing task file of T-111 becomes one more changed path of
+the branch of S-03, 24 instead of 23 against `main`. The locked sequence is
+unchanged. His decision of 2026-12-18, word for word:
+
+```text
+Decision: **Option A approved.**
+
+I approve reordering the internal Step 11 tasks to:
+
+1. T-112: licence inventory and notices.
+2. T-111: PCBSim reference import.
+
+Dependencies:
+- T-112 depends on T-100 only.
+- T-111 depends on T-100 and T-112.
+
+**Timing:** Make this plan change as the first activity of Step 11 in the next fresh chat, before any T-111 work begins. Do not make this change in the current chat, which must first finish Step 10.
+
+For T-112 AC1, clarify that its inventory describes the audited PCBSim source snapshot using the approved source commit and audit evidence. It must not claim that `reference/pcbsim/` has already been imported.
+
+Preserve these conditions:
+- T-112's Open CASCADE prominent notice must be committed and publicly available before T-111 introduces the corresponding binary.
+- T-111 remains the final import task and its AC7 validation must run on the final commit of pull request 3.
+- No binary becomes publicly available before the required notice.
+- The original locked 12-step Stage 0 sequence remains unchanged.
+
+Do not execute the plan change now. No T-111 authorization is given.
+```
+
+1. Inside step 11 the order is T-112, then T-111. T-112 depends on T-100 only;
+   T-111 depends on T-100 and T-112.
+2. The order keeps the condition of the owner's AC12 go (T-100): the
+   prominent Open CASCADE notice of T-112, AC4, is committed and publicly
+   available before T-111 introduces the binary.
+3. T-112 describes the audited PCBSim source snapshot, by its approved source
+   commit and the audit evidence, and claims no import. Paths are given
+   relative to that snapshot. A future destination under `reference/pcbsim/`
+   is stated separately, with the statement that it does not exist until T-111
+   imports the snapshot, and never as an existing path (T-112, AC1 and AC4;
+   the decision of 2026-12-20 is word for word in T-112).
+4. Runs that count (workflow section 10.2, rule 5; design, CP-31). T-112
+   changes no path of the governance set and becomes VERIFIED on a run that
+   counts, before the reference-integrity step of T-111 reaches the branch.
+   The integration commit of T-111 is pushed before that step, and the run on
+   it counts. The step changes both workflow files, which are in the
+   governance set: from that commit every run of pull request 3 is a run under
+   unverified definitions. Unlike DR-0004, the step cannot reach `main` alone
+   and ahead of the import.
+5. The owner's ruling of 2026-12-20, for T-111 and S-03 only (word for word in
+   T-111): T-111 may be recorded VERIFIED and S-03 may enter IN_REVIEW in pull
+   request 3 once the non-run acceptance evidence is hand-verified. The runs
+   from the step on are identified as runs under unverified definitions and
+   are evidence for his review. No DUE item is recorded as MET merely because
+   a commit was pushed or a run exists. Two gates stay separate. Before he
+   applies `owner-approved`, every run already started by the planned pushes,
+   by the opening of pull request 3 and by the review commit is read and
+   verified green, and so is every other gate that precedes the label. His
+   label starts one more run; that run is read and verified green before he
+   merges and is not a condition for the label. The first run that counts for
+   the changed definitions is the run of `repository-validation-main` on the
+   merge commit of pull request 3. Rule 5 and the workflow are unchanged; the
+   ruling is no general exception.
+6. Step 11 has seven planned pushes, in the order of the slice file of S-03.
+   Pull request 3 is this plan's name for the pull request of S-03; on GitHub
+   it is expected as #5, and GitHub #3 is the proof pull request of step 9,
+   closed unmerged. The owner opens pull request 3 after the sixth push. The
+   review pass runs in a fresh, separate, read-only chat against the open pull
+   request and the branch; that chat returns its verdict and writes nothing to
+   the repository. The execution session records the verdict in
+   `CH/reviews/S-03.md`, in its own commit, as the seventh push (design,
+   CP-33). That commit and the runs on it are part of the final evidence. A
+   red run halts forward progress while the failure is diagnosed and is
+   handled under workflow sections 10.1 to 10.5 as written.
+7. Pull request 3 is still expected to change 293 paths against `main`, or 294
+   if the owner accepts T-071 separately.
 
 ## Units without a merge or without a check
 
